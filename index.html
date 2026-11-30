@@ -33,10 +33,10 @@
   <!-- ============ SIDEBAR ============ -->
   <aside style="width:230px;flex-shrink:0;background:#0e1a1f;display:flex;flex-direction:column;color:#93a7ad">
     <div style="padding:20px 20px 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.07)">
-      <div style="width:34px;height:34px;border-radius:9px;background:#0f766e;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;letter-spacing:-.5px">e</div>
-      <div>
-        <div style="color:#fff;font-weight:600;font-size:15px;letter-spacing:-.2px">edcentra</div>
-        <div style="font-size:10.5px;color:#5f7178;letter-spacing:.3px;text-transform:uppercase">Clinical EDC</div>
+      <div style="{{ brandLogoStyle }}">{{ brandLogo }}</div>
+      <div style="min-width:0">
+        <div style="color:#fff;font-weight:600;font-size:15px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ brandName }}</div>
+        <div style="font-size:10.5px;color:#93a7ad;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ brandSub }}</div>
       </div>
     </div>
     <nav style="flex:1;padding:12px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto">
@@ -55,6 +55,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:7px;color:#fbbf24;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block"></span>TEST MODE</div>
       <div style="margin-top:5px">Data is saved in this browser only · emails go to EDC notifications</div>
+      <div style="margin-top:7px;color:#5f7178">Powered by edcentra</div>
     </div>
   </aside>
 
@@ -76,6 +77,9 @@
       </div>
       <div style="flex:1;min-width:8px"></div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <sc-if value="{{ isPlatformAdmin }}" hint-placeholder-val=""><select value="{{ currentOrgId }}" onChange="{{ setCurrentOrg }}" title="Client organisation" aria-label="Client organisation" style="border:1px solid #0e1a1f;border-radius:8px;padding:7px 9px;font-size:12.5px;font-weight:600;background:#0e1a1f;color:#fff;cursor:pointer;max-width:180px">
+          <sc-for list="{{ orgOptions }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+        </select></sc-if>
         <select value="{{ currentStudyId }}" onChange="{{ onStudyChange }}" title="Study" style="border:1px solid #cfd8dc;border-radius:8px;padding:7px 9px;font-size:12.5px;font-weight:600;background:#fff;cursor:pointer">
           <sc-for list="{{ studyOptions }}" as="s" hint-placeholder-count="3"><option value="{{ s.id }}">{{ s.short }}</option></sc-for>
         </select>
@@ -1087,6 +1091,80 @@
       </div>
       </sc-if>
 
+      <!-- ===== ORGANISATION SETTINGS ===== -->
+      <sc-if value="{{ isOrg }}" hint-placeholder-val="">
+      <div style="padding:22px 28px;max-width:980px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="{{ brandLogoStyle }}">{{ brandLogo }}</div>
+            <div><div style="font-weight:700;font-size:17px">{{ orgInfo.edcName }}</div><div style="font-size:12.5px;color:#647787">{{ orgInfo.name }} · <span style="{{ orgInfo.statusStyle }}">{{ orgInfo.status }}</span></div></div>
+          </div>
+          <sc-if value="{{ canEditOrg }}" hint-placeholder-val=""><button onClick="{{ editMyOrg }}" style="padding:8px 14px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer">Edit branding &amp; details</button></sc-if>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px">
+          <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;padding:14px 16px"><div style="font-size:12px;color:#647787">Studies</div><div style="font-size:24px;font-weight:700">{{ orgInfo.studies }}</div></div>
+          <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;padding:14px 16px"><div style="font-size:12px;color:#647787">Users</div><div style="font-size:24px;font-weight:700">{{ orgInfo.users }}</div></div>
+          <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;padding:14px 16px"><div style="font-size:12px;color:#647787">Sites</div><div style="font-size:24px;font-weight:700">{{ orgInfo.sites }}</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;padding:6px 18px">
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f4;font-size:13px"><div style="color:#647787">EDC name (shown to users)</div><div style="font-weight:600">{{ orgInfo.edcName }}</div></div>
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f4;font-size:13px"><div style="color:#647787">Organisation</div><div>{{ orgInfo.name }}</div></div>
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f4;font-size:13px"><div style="color:#647787">Web address</div><div class="mono">{{ orgInfo.domainText }}</div></div>
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f4;font-size:13px"><div style="color:#647787">Contact email</div><div class="mono">{{ orgInfo.contactText }}</div></div>
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f4;font-size:13px"><div style="color:#647787">Plan</div><div>{{ orgInfo.planText }}</div></div>
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f4;font-size:13px"><div style="color:#647787">Client Admins</div><div>{{ orgInfo.admins }}</div></div>
+          <div style="display:grid;grid-template-columns:200px 1fr;gap:10px;padding:11px 0;font-size:13px"><div style="color:#647787">Studies</div><div class="mono" style="white-space:pre-line;font-size:12px">{{ orgInfo.studyList }}</div></div>
+        </div>
+        <div style="font-size:12px;color:#8b9aa6;margin-top:12px;line-height:1.5">Everything in this workspace (studies, users, sites, queries, notifications and audit trail) belongs to {{ orgInfo.name }} and is not visible to other client organisations. The EDC provider (Platform Admin) manages hosting, releases and validation.</div>
+      </div>
+      </sc-if>
+
+      <!-- ===== CLIENT ORGANISATIONS (PLATFORM ADMIN) ===== -->
+      <sc-if value="{{ isClients }}" hint-placeholder-val="">
+      <div style="padding:22px 28px;max-width:1200px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px">
+          <div>
+            <div style="font-weight:600;font-size:15px">Client organisations</div>
+            <div style="font-size:12.5px;color:#647787;margin-top:2px">Each client gets its own branded workspace and a Client Admin. Use the dark selector at the top to look inside a client's workspace.</div>
+          </div>
+          <button onClick="{{ openNewOrg }}" style="padding:8px 14px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer">+ New client</button>
+        </div>
+        <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;overflow:auto">
+          <table style="border-collapse:collapse;width:100%;min-width:980px;font-size:12.5px">
+            <thead><tr style="background:#f4f6f7">
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Client / EDC name</th>
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Web address</th>
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Client Admin</th>
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Studies</th>
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Users</th>
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Plan</th>
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Status</th>
+              <th style="text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#647787;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #e3e8ea">Actions</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ orgRows }}" as="o" hint-placeholder-count="2">
+                <tr style="border-bottom:1px solid #f0f3f4">
+                  <td style="padding:11px 14px"><div style="display:flex;align-items:center;gap:10px"><div style="{{ o.logoStyle }}">{{ o.logo }}</div><div><div style="font-weight:700">{{ o.edcName }}</div><div style="font-size:11.5px;color:#647787">{{ o.name }}</div></div></div></td>
+                  <td class="mono" style="padding:11px 14px;font-size:11.5px">{{ o.domainText }}</td>
+                  <td style="padding:11px 14px">{{ o.admins }}</td>
+                  <td class="mono" style="padding:11px 14px">{{ o.studies }}</td>
+                  <td class="mono" style="padding:11px 14px">{{ o.users }}</td>
+                  <td style="padding:11px 14px">{{ o.plan }}</td>
+                  <td style="padding:11px 14px"><span style="{{ o.statusStyle }}">{{ o.status }}</span></td>
+                  <td style="padding:11px 14px"><div style="display:flex;gap:5px;flex-wrap:wrap">
+                    <button onClick="{{ o.open }}" style="font-size:11px;font-weight:600;color:#0f766e;background:#e6f4f2;border:1px solid #b9ded7;border-radius:6px;padding:4px 9px;cursor:pointer">Open workspace</button>
+                    <button onClick="{{ o.edit }}" style="font-size:11px;font-weight:600;color:#475569;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:4px 9px;cursor:pointer">Edit</button>
+                    <sc-if value="{{ o.isActive }}" hint-placeholder-val=""><button onClick="{{ o.suspend }}" style="font-size:11px;font-weight:600;color:#b91c1c;background:#fef5f5;border:1px solid #f3d0d0;border-radius:6px;padding:4px 9px;cursor:pointer">Suspend</button></sc-if>
+                    <sc-if value="{{ o.isSuspended }}" hint-placeholder-val=""><button onClick="{{ o.reactivate }}" style="font-size:11px;font-weight:600;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:4px 9px;cursor:pointer">Reactivate</button></sc-if>
+                  </div></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      </sc-if>
+
       <!-- ===== SITES ===== -->
       <sc-if value="{{ isSites }}" hint-placeholder-val="">
       <div style="padding:22px 28px;max-width:1400px">
@@ -1194,7 +1272,7 @@
         <div style="width:38px;height:38px;border-radius:10px;background:#e6f4f2;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">＋</div>
         <div style="flex:1">
           <div style="font-size:16px;font-weight:700;letter-spacing:-.2px">Create new study</div>
-          <div style="font-size:12px;color:#647787">Super Admin · set up a protocol and assign a builder</div>
+          <div style="font-size:12px;color:#647787">Client Admin · set up a protocol and assign a builder</div>
         </div>
         <button onClick="{{ closeNewStudy }}" style="border:none;background:transparent;font-size:22px;color:#8b9aa6;cursor:pointer;line-height:1">×</button>
       </div>
@@ -1553,6 +1631,39 @@
     </div>
   </div>
   </sc-if>
+  <!-- ===== ORGANISATION MODAL ===== -->
+  <sc-if value="{{ orgModalOpen }}" hint-placeholder-val="">
+  <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;z-index:70;padding:20px">
+    <div style="width:600px;max-width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.32)">
+      <div style="padding:20px 24px;border-bottom:1px solid #e3e8ea;display:flex;align-items:center;gap:12px">
+        <div style="{{ omPreviewStyle }}">{{ omPreviewLogo }}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;letter-spacing:-.2px"><sc-if value="{{ orgModalNew }}" hint-placeholder-val="{{ true }}">New client organisation</sc-if><sc-if value="{{ orgModalEdit }}" hint-placeholder-val="">Edit organisation</sc-if></div><div style="font-size:12px;color:#647787">Preview: users will see <span style="font-weight:700;color:#16202b">{{ omPreviewName }}</span></div></div>
+        <button onClick="{{ closeOrgModal }}" aria-label="Close" style="border:none;background:transparent;font-size:22px;color:#8b9aa6;cursor:pointer;line-height:1">×</button>
+      </div>
+      <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px">
+        <div style="grid-column:1 / -1"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Organisation name <span style="color:#c0392b">*</span></label><input value="{{ orgModal.name }}" onInput="{{ omName }}" placeholder="e.g. Nova Trials Pvt Ltd" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">EDC name (white-label)</label><input value="{{ orgModal.edcName }}" onInput="{{ omEdc }}" placeholder="e.g. NovaCapture" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Logo letters (1–2)</label><input value="{{ orgModal.logo }}" onInput="{{ omLogo }}" maxlength="2" placeholder="e.g. N" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div style="grid-column:1 / -1"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Brand colour</label><div style="display:flex;gap:8px"><sc-for list="{{ orgColorChips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" aria-label="Brand colour {{ c.c }}" style="{{ c.style }}"></button></sc-for></div></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Web address</label><input value="{{ orgModal.domain }}" onInput="{{ omDomain }}" placeholder="e.g. edc.novatrials.in" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Contact email</label><input value="{{ orgModal.contact }}" onInput="{{ omContact }}" placeholder="name@client.com" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Plan</label><select value="{{ orgModal.plan }}" onChange="{{ omPlan }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;cursor:pointer"><sc-for list="{{ planOptions }}" as="p" hint-placeholder-count="3"><option value="{{ p }}">{{ p }}</option></sc-for></select></div>
+        <sc-if value="{{ orgModalNew }}" hint-placeholder-val="">
+          <div style="grid-column:1 / -1;margin-top:4px;padding-top:12px;border-top:1px solid #eef2f3;font-size:12.5px;font-weight:700">First Client Admin <span style="font-weight:400;color:#8b9aa6">· receives the invitation and a temporary password</span></div>
+          <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">First name <span style="color:#c0392b">*</span></label><input value="{{ orgModal.adminFirst }}" onInput="{{ omFirst }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+          <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Last name <span style="color:#c0392b">*</span></label><input value="{{ orgModal.adminLast }}" onInput="{{ omLast }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+          <div style="grid-column:1 / -1"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Email <span style="color:#c0392b">*</span></label><input value="{{ orgModal.adminEmail }}" onInput="{{ omEmail }}" placeholder="admin@client.com" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        </sc-if>
+        <sc-if value="{{ orgModalHasErr }}" hint-placeholder-val=""><div role="alert" style="grid-column:1 / -1;font-size:12.5px;font-weight:600;color:#b91c1c">{{ orgModal.err }}</div></sc-if>
+      </div>
+      <div style="padding:16px 24px;border-top:1px solid #e3e8ea;background:#fafbfb;display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closeOrgModal }}" style="padding:9px 18px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:13px;font-weight:600;color:#647787;cursor:pointer">Cancel</button>
+        <button onClick="{{ saveOrg }}" style="padding:9px 20px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Save</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
   <!-- ===== SITE MODAL ===== -->
   <sc-if value="{{ siteModalOpen }}" hint-placeholder-val="">
   <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;z-index:70;padding:20px">
@@ -1760,7 +1871,7 @@
           <sc-for list="{{ demoAccounts }}" as="d" hint-placeholder-count="8">
             <button onClick="{{ d.pick }}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:8px 10px;cursor:pointer;color:#cfe1e3;font-family:inherit">
               <span class="mono" style="min-width:44px;font-size:10.5px;font-weight:700;color:#2dd4bf">{{ d.abbr }}</span>
-              <span style="flex:1;min-width:0"><span style="display:block;font-size:12.5px;font-weight:600;color:#fff">{{ d.name }}</span><span class="mono" style="display:block;font-size:11px;color:#93a7ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.email }} · {{ d.role }}</span></span>
+              <span style="flex:1;min-width:0"><span style="display:block;font-size:12.5px;font-weight:600;color:#fff">{{ d.name }}</span><span class="mono" style="display:block;font-size:11px;color:#93a7ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.email }} · {{ d.role }} · {{ d.orgName }}</span></span>
               <span style="font-size:10.5px;color:#93a7ad;white-space:nowrap">{{ d.pwNote }}</span>
             </button>
           </sc-for>
@@ -1798,7 +1909,10 @@ class Component extends DCLogic {
     reportView: 'raw',
     auditSearch: '',
     qSeq: 9,
-    seedPatches: ['skip1','env1'],
+    seedPatches: ['skip1','env1','org1'],
+    orgs: [],
+    currentOrgId: 'org-acme',
+    orgModal: { open:false },
     designs: {},
     queryGroup: 'Mine',
     siteModal: { open:false, edit:false, code:'', name:'', institution:'', city:'', country:'India', pi:'', ec:'', ecDate:'', target:'', err:'' },
@@ -1983,7 +2097,9 @@ class Component extends DCLogic {
       {ts:'2026-11-21 11:05:38 EST',user:'L. Romano',role:'Co-Investigator',action:'Data modified',target:'S-0058 / Vital Signs',field:'VS_WEIGHT',oldVal:'7.85',newVal:'78.5',reason:'Decimal transcription error (Q-0006)',signed:false},
     ],
     users: [
-      {name:'Platform Admin',email:'admin@edc.test',role:'Super Admin',sites:'All',status:'Active',last:'—',mfa:true,username:'admin'},
+      {name:'Platform Admin',email:'admin@edc.test',role:'Platform Admin',sites:'All',status:'Active',last:'—',mfa:true,username:'admin'},
+      {name:'Priya Nair',email:'p.nair@acmeclinical.com',role:'Client Admin',orgId:'org-acme',sites:'All',status:'Active',last:'—',mfa:true,username:'p.nair'},
+      {name:'Kiran Rao',email:'k.rao@novatrials.in',role:'Client Admin',orgId:'org-nova',sites:'All',status:'Active',last:'—',mfa:true,username:'k.rao'},
       {name:'Aisha Morales',email:'a.morales@sponsor.io',role:'Study Administrator',sites:'All',status:'Active',last:'26 Nov 2026 09:12',mfa:true},
       {name:'Ben Nakamura',email:'b.nakamura@cro.com',role:'Builder',sites:'All',status:'Active',last:'26 Nov 2026 08:40',mfa:true},
       {name:'Diego Alvarez',email:'d.alvarez@cro.com',role:'Data Manager',sites:'All',status:'Active',last:'26 Nov 2026 15:44',mfa:true},
@@ -2000,31 +2116,31 @@ class Component extends DCLogic {
     amberBg:'#fef3c7',amberFg:'#92400e',blueBg:'#dbeafe',blueFg:'#1e40af',
     greenBg:'#dcfce7',greenFg:'#166534',redFg:'#b91c1c'};
 
-  ROLES = ['Super Admin','Study Administrator','Builder','Data Manager','CRC','Principal Investigator','Co-Investigator','CRA / Monitor','Medical Monitor','Medical Coder','QA','Biostatistician','Sponsor Read-Only','Auditor'];
+  ROLES = ['Platform Admin','Client Admin','Study Administrator','Builder','Data Manager','CRC','Principal Investigator','Co-Investigator','CRA / Monitor','Medical Monitor','Medical Coder','QA','Biostatistician','Sponsor Read-Only','Auditor'];
 
-  ROLE_ABBR = {'Super Admin':'SYS','Study Administrator':'ADM','Builder':'BLD','Data Manager':'DM','CRC':'CRC','Principal Investigator':'PI','Co-Investigator':'SUB-I','CRA / Monitor':'CRA','Medical Monitor':'MM','Medical Coder':'MC','QA':'QA','Biostatistician':'BIO','Sponsor Read-Only':'SPR','Auditor':'AUD'};
+  ROLE_ABBR = {'Platform Admin':'SYS','Client Admin':'CADM','Study Administrator':'ADM','Builder':'BLD','Data Manager':'DM','CRC':'CRC','Principal Investigator':'PI','Co-Investigator':'SUB-I','CRA / Monitor':'CRA','Medical Monitor':'MM','Medical Coder':'MC','QA':'QA','Biostatistician':'BIO','Sponsor Read-Only':'SPR','Auditor':'AUD'};
 
   PRIVS = [
-    {p:'Create new study & assign roles',r:['Super Admin']},
+    {p:'Create new study & assign roles',r:['Platform Admin','Client Admin']},
     {p:'Configure study design / build eCRFs (Architect)',r:['Builder']},
-    {p:'Manage user accounts & role assignments',r:['Super Admin','Study Administrator','Builder']},
+    {p:'Manage user accounts & role assignments',r:['Platform Admin','Client Admin','Study Administrator','Builder']},
     {p:'Add / register new subjects',r:['CRC','Principal Investigator','Co-Investigator']},
     {p:'Enter new data',r:['CRC','Principal Investigator','Co-Investigator']},
     {p:'Edit / correct existing data',r:['CRC','Principal Investigator','Co-Investigator']},
-    {p:'View data (read access)',r:['Super Admin','Study Administrator','Data Manager','CRC','Principal Investigator','Co-Investigator','CRA / Monitor','Medical Monitor','Medical Coder','QA','Biostatistician','Sponsor Read-Only','Auditor']},
+    {p:'View data (read access)',r:['Platform Admin','Client Admin','Study Administrator','Data Manager','CRC','Principal Investigator','Co-Investigator','CRA / Monitor','Medical Monitor','Medical Coder','QA','Biostatistician','Sponsor Read-Only','Auditor']},
     {p:'Raise queries',r:['Data Manager','Principal Investigator','Co-Investigator','CRA / Monitor','Medical Monitor']},
     {p:'Answer / close queries',r:['Data Manager','CRC','Principal Investigator','Co-Investigator']},
     {p:'Mark data as Source Data Verified (SDV)',r:['CRA / Monitor']},
     {p:'Freeze data',r:['Data Manager']},
     {p:'Lock / unlock data',r:['Data Manager']},
     {p:'Apply electronic signature (sign eCRFs)',r:['Principal Investigator']},
-    {p:'View audit trail',r:['Super Admin','Study Administrator','Builder','Data Manager','CRC','Principal Investigator','Co-Investigator','CRA / Monitor','Medical Monitor','Medical Coder','QA']},
+    {p:'View audit trail',r:['Platform Admin','Client Admin','Study Administrator','Builder','Data Manager','CRC','Principal Investigator','Co-Investigator','CRA / Monitor','Medical Monitor','Medical Coder','QA']},
     {p:'Enter missing-data codes (ND/UN/NA)',r:['Data Manager','CRC','Principal Investigator','Co-Investigator']},
     {p:'Code AEs / con meds (MedDRA / WHODrug)',r:['Medical Coder']},
     {p:'Upload documents / images to forms',r:['CRC','Principal Investigator','Co-Investigator']},
     {p:'Run standard reports',r:['Data Manager','CRA / Monitor','Medical Monitor','Medical Coder','QA','Biostatistician','Sponsor Read-Only']},
     {p:'Extract / export data (custom reports)',r:['Data Manager','Biostatistician']},
-    {p:'Access across multiple sites / studies',r:['Super Admin','Study Administrator','Builder','Data Manager','CRA / Monitor','Medical Monitor','Medical Coder','QA','Biostatistician','Sponsor Read-Only']},
+    {p:'Access across multiple sites / studies',r:['Platform Admin','Client Admin','Study Administrator','Builder','Data Manager','CRA / Monitor','Medical Monitor','Medical Coder','QA','Biostatistician','Sponsor Read-Only']},
   ];
 
   TYPES = {
@@ -2039,7 +2155,9 @@ class Component extends DCLogic {
   };
 
   _navAllowed(){ const r=this.state.currentRole; const all=['dashboard','builder','entry','queries','audit','reports','users','sites','outbox'];
-    if(r==='Super Admin'||r==='Data Manager') return all;
+    if(r==='Platform Admin') return [...all,'clients','org'];
+    if(r==='Client Admin') return ['dashboard','entry','queries','audit','reports','users','sites','org','outbox'];
+    if(r==='Data Manager') return all;
     if(r==='Builder') return all;
     if(r==='Study Administrator') return ['dashboard','entry','queries','audit','reports','users','sites','outbox'];
     return ['dashboard','entry','queries','reports','outbox']; }
@@ -2085,7 +2203,7 @@ class Component extends DCLogic {
     const studies=this.state.studies.map(st=>st.id===sid&&p.target==='live'?{...st,status:'Live'}:st);
     const dz={...((this.state.designs||{})[sid]||{})}; if(p.target==='uat') dz.uat=this._snapOf(this.state,sid); else dz.live=dz.uat?JSON.parse(JSON.stringify(dz.uat)):this._snapOf(this.state,sid);
     this.setState({designs:{...(this.state.designs||{}),[sid]:dz},studyEnv:{...this.state.studyEnv,[sid]:{...e,[p.target]:v,dirty:false}},studies,environment:p.target,push:{...p,open:false,pw:''},audit:[entry,...this.state.audit]});
-    const to=this.state.users.filter(u=>['Study Administrator','Data Manager','Builder'].includes(u.role)&&u.status!=='Revoked');
+    const to=this._orgUsers().filter(u=>['Study Administrator','Data Manager','Builder'].includes(u.role)&&u.status!=='Revoked');
     this._email(to,'eCRF v'+v+' released to '+tgt+' · '+sid,'Hello,\n\n'+this._meName()+' released eCRF version '+v+' of study '+sid+' to the '+tgt+' environment ('+(p.upgrade==='major'?'major':'minor')+' upgrade, e-signed).\n\n'+(p.target==='uat'?'UAT testing can now begin.':'The new version is now live for data entry.')+this._sig(),'release');
     this._toast('Released eCRF v'+v+' to '+tgt+'.');
   };
@@ -2214,7 +2332,7 @@ class Component extends DCLogic {
     const tp=this._tempPw();
     const envs=['Builder','Data Manager'].includes(n.role)?((n.envs||[]).length?n.envs:null):['live']; if(!envs){ this._toast('Choose at least one environment for this user.'); return; }
     if(!n.allSites&&!(n.siteList||[]).length){ this._toast('Choose the sites this user can access, or select All sites.'); return; }
-    const u={envs,name:n.first.trim()+' '+n.last.trim(),email:em,role:n.role,sites:n.allSites?'All':n.siteList.join(', '),status:'Pending',last:'—',mfa:false,username:uname,password:tp,mustChange:true};
+    const u={orgId:this._curOrgId(),envs,name:n.first.trim()+' '+n.last.trim(),email:em,role:n.role,sites:n.allSites?'All':n.siteList.join(', '),status:'Pending',last:'—',mfa:false,username:uname,password:tp,mustChange:true};
     this.setState({users:[...this.state.users,u],showAddUser:false});
     this._log([{env:'*',action:'User created',target:'User: '+uname,field:'Role',newVal:n.role,reason:'Account created · invitation emailed'}]);
     this._email([u],'Your EDC account is ready','Hello '+u.name+',\n\nYou have been added to the EDC as '+u.role+' (sites: '+u.sites+'; environments: '+u.envs.map(e=>this.ENV_NAME[e]).join(', ')+').\n\nUsername: '+uname+'\nEmail: '+em+'\nTemporary password: '+tp+'\n\nSign in with these details. You will be asked to set your own password on first sign-in.\n\nRegards,\n'+this._meName()+this._sig(),'invite');
@@ -2282,14 +2400,15 @@ class Component extends DCLogic {
   createStudy=()=>{
     const n=this.state.newStudy; if(!n.title.trim()){ this._toast('Study title is required.'); return; }
     const id=(n.protocol.trim()||('STUDY-'+Math.floor(Math.random()*9000+1000))).toUpperCase();
+    if(!this.has('Create new study')) return;
     if(this.state.studies.some(x=>x.id===id)){ this._toast('A study with protocol number '+id+' already exists.'); return; }
     const sites=String(n.sites||'').split(',').map(x=>x.trim()).filter(Boolean);
-    const study={id,short:id,title:n.title.trim(),enrollment:Number(n.enrollment)||0,randomization:n.randomization,blinding:n.blinding,builder:n.builder,status:'Draft',sites};
+    const meS=this._me(); const study={orgId:this._curOrgId(),id,short:id,title:n.title.trim(),enrollment:Number(n.enrollment)||0,randomization:n.randomization,blinding:n.blinding,builder:n.builder,status:'Draft',sites};
     const regList=sites.map(l=>{ const p=String(l).split(/\s*·\s*|\s+-\s+/); return {code:(p[0]||'').trim(),name:(p.slice(1).join(' · ')||p[0]||'').trim(),institution:'',city:'',country:'India',pi:'',ec:'',ecDate:'',target:0,status:'Pending',activated:''}; });
     const vid=this._uid('v');
-    this.setState({studies:[...this.state.studies,study],structure:{...this.state.structure,[id]:[{id:vid,name:'Screening',forms:[]}]},studyEnv:{...this.state.studyEnv,[id]:{build:'0.0.1',uat:'',live:'',dirty:true}},studyFeatures:{...this.state.studyFeatures,[id]:{dmReview:true,sdv:true,partialSdv:false,dataFreeze:true,randomization:n.randomization==='Yes',etmf:false,ctms:false,eisf:false}},subjects:{...this.state.subjects,[id]:[]},siteRegistry:{...(this.state.siteRegistry||{}),[id]:regList},currentStudyId:id,currentSubjectId:'',currentSiteId:'All',environment:'build',selectedVisitId:vid,selectedFormId:undefined,selectedFieldId:undefined,entryFormId:null,entryDraft:null,showNewStudy:false,newStudy:{title:'',protocol:'',enrollment:'',randomization:'Yes',blinding:'Double',builder:n.builder,sites:''},route:'builder'});
+    this.setState({studies:[...this.state.studies,study],structure:{...this.state.structure,[id]:[{id:vid,name:'Screening',forms:[]}]},studyEnv:{...this.state.studyEnv,[id]:{build:'0.0.1',uat:'',live:'',dirty:true}},studyFeatures:{...this.state.studyFeatures,[id]:{dmReview:true,sdv:true,partialSdv:false,dataFreeze:true,randomization:n.randomization==='Yes',etmf:false,ctms:false,eisf:false}},subjects:{...this.state.subjects,[id]:[]},siteRegistry:{...(this.state.siteRegistry||{}),[id]:regList},currentStudyId:id,currentSubjectId:'',currentSiteId:'All',environment:(meS&&this._envsOf(meS).includes('build'))?'build':this._prefEnv(meS),selectedVisitId:vid,selectedFormId:undefined,selectedFieldId:undefined,entryFormId:null,entryDraft:null,showNewStudy:false,newStudy:{title:'',protocol:'',enrollment:'',randomization:'Yes',blinding:'Double',builder:n.builder,sites:''},route:this._navAllowed().includes('builder')?'builder':'sites'});
     this._log([{env:'*',action:'Study created',target:'Study: '+id,field:'—',newVal:study.title,reason:'Builder: '+n.builder,study:id}]);
-    this._email(this.state.users.filter(u=>u.name===n.builder),'You have been assigned to build '+id,'Hello '+n.builder+',\n\n'+this._meName()+' created a new study and assigned you as its builder.\n\nStudy: '+id+' · '+study.title+'\nSites: '+(study.sites.join(', ')||'none yet')+'\n\nSign in and open the Study Builder to design visits, forms and fields.'+this._sig(),'study');
+    this._email(this._orgUsers().filter(u=>u.name===n.builder),'You have been assigned to build '+id,'Hello '+n.builder+',\n\n'+this._meName()+' created a new study and assigned you as its builder.\n\nStudy: '+id+' · '+study.title+'\nSites: '+(study.sites.join(', ')||'none yet')+'\n\nSign in and open the Study Builder to design visits, forms and fields.'+this._sig(),'study');
     this._toast('Study '+id+' created. Register and activate its sites in Sites before enrolling subjects.');
   };
 
@@ -2320,10 +2439,11 @@ class Component extends DCLogic {
   // =====================================================================
   // TEST MODE — persistence, login, simulated email, real data capture
   // =====================================================================
-  PERSIST=['studies','structure','formFields','formMeta','studyEnv','studyFeatures','subjects','queries','audit','users','fieldStatus','crfData','outbox','qSeq','currentUser','currentRole','currentStudyId','currentSubjectId','currentSiteId','entryFormId','environment','timeZone','route','seedPatches','designs','siteRegistry'];
+  PERSIST=['studies','structure','formFields','formMeta','studyEnv','studyFeatures','subjects','queries','audit','users','fieldStatus','crfData','outbox','qSeq','currentUser','currentRole','currentStudyId','currentSubjectId','currentSiteId','entryFormId','environment','timeZone','route','seedPatches','designs','siteRegistry','orgs','currentOrgId'];
   STORE_KEY='edcentra-testmode-v1';
   componentDidMount(){
     this._seedD=this._seedDesigns(this.state);
+    if(!(this.state.orgs&&this.state.orgs.length)) this.state.orgs=this.SEED_ORGS.map(o=>({...o}));
     try{ this._initial=JSON.parse(JSON.stringify({...this._pick(this.state),designs:this._seedD})); }catch(_){ this._initial=null; }
     this._seedFF=this._initial?this._initial.formFields:{};
     let saved=null, ok=true;
@@ -2365,12 +2485,12 @@ class Component extends DCLogic {
   _me(){ return this.state.users.find(u=>u.email===this.state.currentUser)||null; }
   _meName(){ const u=this._me(); return u?u.name:'System'; }
   _short(name){ const p=String(name||'').trim().split(/\s+/); return p.length>1?(p[0][0]+'. '+p.slice(1).join(' ')):(name||''); }
-  _audit(e){ const n=this._now(); const u=this._me(); return {ts:n.ts,user:u?this._short(u.name):'System',role:u?u.role:'System',action:'',target:'',field:'—',oldVal:'—',newVal:'—',reason:'—',signed:false,study:this.state.currentStudyId,env:this.state.environment,...e}; }
+  _audit(e){ const n=this._now(); const u=this._me(); return {org:this._curOrgId(),ts:n.ts,user:u?this._short(u.name):'System',role:u?u.role:'System',action:'',target:'',field:'—',oldVal:'—',newVal:'—',reason:'—',signed:false,study:this.state.currentStudyId,env:this.state.environment,...e}; }
   _log(entries){ const rows=entries.filter(Boolean).map(e=>this._audit(e)); if(rows.length) this.setState(s=>({audit:[...rows,...s.audit]})); }
   _siteCode(site){ return String(site||'').split(/[ ·]/)[0]; }
   _siteOk(u,site){ if(!site) return true; const s=String(u.sites||'').trim(); if(!s||s==='All'||s==='—') return true; return s.split(/[,;\s]+/).filter(Boolean).includes(this._siteCode(site)); }
-  _siteTeam(site){ return this.state.users.filter(u=>this.SITE_ROLES.includes(u.role)&&u.status!=='Revoked'&&this._siteOk(u,site)); }
-  _usersForRole(role,site){ return this.state.users.filter(u=>u.role===role&&u.status!=='Revoked'&&this._siteOk(u,site)); }
+  _siteTeam(site){ return this._orgUsers().filter(u=>this.SITE_ROLES.includes(u.role)&&u.status!=='Revoked'&&this._siteOk(u,site)); }
+  _usersForRole(role,site){ return this._orgUsers().filter(u=>u.role===role&&u.status!=='Revoked'&&this._siteOk(u,site)); }
   _email(toUsers,subject,body,kind){
     const n=this._now(); const seen={};
     const items=(toUsers||[]).filter(u=>u&&u.email&&!seen[u.email]&&(seen[u.email]=1)).map(u=>({id:this._uid('m'),to:u.email,toName:u.name,subject,body,ts:n.short,ms:n.ms,read:false,kind:kind||'info',from:this._meName()}));
@@ -2390,6 +2510,7 @@ class Component extends DCLogic {
     const L=this.state.login; const u=this._findLoginUser(L.email);
     if(!u||this._pwOf(u)!==L.pw){ this.setState({login:{...L,err:'Email/username or password is incorrect.'}}); return; }
     if(u.status==='Revoked'||u.status==='Locked'){ this.setState({login:{...L,err:'This account is '+u.status.toLowerCase()+'. Contact your Study Administrator.'}}); return; }
+    const uo=this._orgs().find(o=>o.id===this._uOrg(u)); if(uo&&uo.status==='Suspended'){ this.setState({login:{...L,err:uo.name+'\'s EDC access is suspended. Contact your EDC provider.'}}); return; }
     if(u.mustChange){ this.setState({login:{...L,step:'change',err:'',info:'First sign-in with a temporary password: choose your own password.'}}); return; }
     this._signIn(u);
   };
@@ -2404,8 +2525,9 @@ class Component extends DCLogic {
   _signIn(u,why){
     const n=this._now();
     const users=this.state.users.map(x=>x.email===u.email?{...x,status:x.status==='Pending'?'Active':x.status,last:n.short}:x);
-    const route=u.role==='Builder'?'builder':(u.role==='Study Administrator'||u.role==='Super Admin'?'users':'dashboard');
-    this.setState({...this._envSwitchState(this._prefEnv(u)),users,currentUser:u.email,currentRole:u.role,route,login:{email:'',pw:'',err:'',step:'login',newPw:'',newPw2:'',info:''},entryDraft:null,entryReason:'',entryMsg:'',showProfile:false},
+    const route=u.role==='Builder'?'builder':(u.role==='Platform Admin'?'clients':(u.role==='Study Administrator'?'users':'dashboard'));
+    const oid=u.role==='Platform Admin'?(this.state.currentOrgId||(this._orgs()[0]||{}).id):this._uOrg(u); const os=this._orgSwitchState(oid);
+    this.setState({...os,...this._envSwitchState(this._prefEnv(u),os.currentStudyId),users,currentUser:u.email,currentRole:u.role,route,login:{email:'',pw:'',err:'',step:'login',newPw:'',newPw2:'',info:''},entryDraft:null,entryReason:'',entryMsg:'',showProfile:false},
       ()=>this._log([{action:'User login',target:'Session',newVal:'Authenticated',reason:why||'—',study:'*'}]));
   };
   forgotPw=()=>{
@@ -2637,8 +2759,8 @@ class Component extends DCLogic {
     if(key==='missing'){ const rows=[]; const bv=this._varMap(); subs.forEach(s=>{ const sv=this._savedVals(s.id); forms.forEach(fm=>{ const r=rec(s.id,fm.id); this._fieldsOf(fm.id).filter(f=>f.required&&f.type!=='section'&&f.type!=='calc'&&this._fieldShown(f,sv,bv)).forEach(f=>{ const v=r&&r.values?r.values[f.varName]:undefined; if(v===undefined||String(v).trim()==='') rows.push([s.id,s.site,fm.visit,fm.name,f.varName,f.label,r?'Saved, value blank':'Form not started']); }); }); }); return {title:'Missing data listing',cols:['Subject','Site','Visit','Form','Variable','Label','Reason'],rows}; }
     if(key==='ae'){ const aeF=forms.flatMap(fm=>this._fieldsOf(fm.id).filter(f=>/^AE_/.test(f.varName||'')).map(f=>({f,fm}))); const vars=aeF.map(x=>x.f.varName); const rows=[]; subs.forEach(s=>{ const vals=this._savedVals(s.id); if(vars.some(v=>vals[v]!==undefined&&vals[v]!=='')) rows.push([s.id,s.site,...vars.map(v=>vals[v]||'')]); }); return {title:'Adverse events listing',cols:['Subject','Site',...vars],rows}; }
     if(key==='formstatus'){ const rows=[]; subs.forEach(s=>forms.forEach(fm=>{ const r=rec(s.id,fm.id); rows.push([s.id,s.site,fm.visit,fm.name,r?stage(s.id,fm.id):'Not started',r?r.savedBy:'',r?r.savedAt:'',r&&r.signed?('Signed by '+r.signed.by+' · '+r.signed.at):'']); })); return {title:'Form status report',cols:['Subject','Site','Visit','Form','Stage','Last saved by','Last saved at','E-signature'],rows}; }
-    if(key==='users') return {title:'User access report',cols:['Name','Email','Username','Role','Sites','Environments','Status','Last login','MFA'],rows:S.users.map(u=>[u.name,u.email,u.username||'',u.role,u.sites,this._envsOf(u).map(e=>this.ENV_NAME[e]).join(', '),u.status,u.last,u.mfa?'On':'Off'])};
-    if(key==='audit'){ const rows=S.audit.filter(a=>a.study==='*'||((!a.study||a.study===sid)&&((a.env||'live')===S.environment||a.env==='*'))).map(a=>[a.ts,a.user,a.role,a.action,a.target,a.field,a.oldVal,a.newVal,a.reason,a.signed?'Yes':'No']); return {title:'Audit trail',cols:['Timestamp','User','Role','Action','Target','Field','Old value','New value','Reason for change','E-signature'],rows}; }
+    if(key==='users') return {title:'User access report',cols:['Name','Email','Username','Role','Sites','Environments','Status','Last login','MFA'],rows:this._orgUsers().map(u=>[u.name,u.email,u.username||'',u.role,u.sites,this._envsOf(u).map(e=>this.ENV_NAME[e]).join(', '),u.status,u.last,u.mfa?'On':'Off'])};
+    if(key==='audit'){ const rows=S.audit.filter(a=>(a.org||'org-acme')===this._curOrgId()).filter(a=>a.study==='*'||((!a.study||a.study===sid)&&((a.env||'live')===S.environment||a.env==='*'))).map(a=>[a.ts,a.user,a.role,a.action,a.target,a.field,a.oldVal,a.newVal,a.reason,a.signed?'Yes':'No']); return {title:'Audit trail',cols:['Timestamp','User','Role','Action','Target','Field','Old value','New value','Reason for change','E-signature'],rows}; }
     // raw (long format)
     const rows=[]; subs.forEach(s=>forms.forEach(fm=>{ const r=rec(s.id,fm.id); if(!r) return; this._fieldsOf(fm.id).filter(f=>f.type!=='section'&&f.varName).forEach(f=>{ rows.push([sid,s.id,s.site,fm.visit,fm.name,f.varName,f.label,(r.values||{})[f.varName]??'',f.unit||'',r.savedBy,r.savedAt]); }); }));
     return {title:'Raw data extract',cols:['STUDYID','SUBJID','SITE','VISIT','FORM','VARNAME','LABEL','VALUE','UNIT','SAVED_BY','SAVED_AT'],rows};
@@ -2651,6 +2773,7 @@ class Component extends DCLogic {
   _migrate(sv){
     let x=this._migrateSkip(sv); const done=Array.isArray(x.seedPatches)?x.seedPatches:[];
     if(!done.includes('env1')){ const initReg=(this._initial&&this._initial.siteRegistry)||{}; const reg={...(x.siteRegistry||{})}; (x.studies||[]).forEach(st=>{ if(!reg[st.id]&&initReg[st.id]) reg[st.id]=initReg[st.id]; }); x={...x,designs:(x.designs&&Object.keys(x.designs).length)?x.designs:this._seedDesigns(x),siteRegistry:reg,seedPatches:[...done,'env1']}; }
+    if(!(Array.isArray(x.seedPatches)?x.seedPatches:[]).includes('org1')){ const users=(x.users||[]).map(u=>u.role==='Super Admin'?{...u,role:'Platform Admin'}:u); this.SEED_ORG_USERS.forEach(su=>{ if(!users.some(u=>u.email===su.email)) users.push({...su}); }); x={...x,users,orgs:(x.orgs&&x.orgs.length)?x.orgs:this.SEED_ORGS.map(o=>({...o})),currentOrgId:x.currentOrgId||'org-acme',currentRole:x.currentRole==='Super Admin'?'Platform Admin':x.currentRole,seedPatches:[...(Array.isArray(x.seedPatches)?x.seedPatches:[]),'org1']}; }
     return x;
   }
   _migrateSkip(sv){
@@ -2691,7 +2814,7 @@ class Component extends DCLogic {
   // =====================================================================
   ENVS=['build','uat','live'];
   ENV_NAME={build:'Build',uat:'UAT',live:'Live'};
-  _envsOf(u){ if(!u) return ['live']; if(u.role==='Super Admin') return ['build','uat','live']; if(!['Builder','Data Manager'].includes(u.role)) return ['live']; const e=(Array.isArray(u.envs)&&u.envs.length)?u.envs:['build','uat','live']; return this.ENVS.filter(x=>e.includes(x)); }
+  _envsOf(u){ if(!u) return ['live']; if(u.role==='Platform Admin') return ['build','uat','live']; if(!['Builder','Data Manager'].includes(u.role)) return ['live']; const e=(Array.isArray(u.envs)&&u.envs.length)?u.envs:['build','uat','live']; return this.ENVS.filter(x=>e.includes(x)); }
   _prefEnv(u){ const e=this._envsOf(u); if(u&&u.role==='Builder'&&e.includes('build')) return 'build'; if(e.includes('live')) return 'live'; return e[0]||'live'; }
   _sk(env){ env=env||this.state.environment; return this.state.currentStudyId+(env==='live'?'':'@'+env); }
   _snapOf(st,sid){ const s=(st.structure||{})[sid]||[]; const ff={}, fm={}; s.forEach(v=>v.forms.forEach(f=>{ ff[f.id]=JSON.parse(JSON.stringify((st.formFields||{})[f.id]||[])); if((st.formMeta||{})[f.id]) fm[f.id]=JSON.parse(JSON.stringify(st.formMeta[f.id])); })); return {structure:JSON.parse(JSON.stringify(s)),formFields:ff,formMeta:fm}; }
@@ -2699,7 +2822,7 @@ class Component extends DCLogic {
   _design(env){ env=env||this.state.environment; const sid=this.state.currentStudyId; if(env==='build') return {structure:this.state.structure[sid]||[],formFields:this.state.formFields,formMeta:this.state.formMeta}; return ((this.state.designs||{})[sid]||{})[env]||null; }
   _dStruct(){ const d=this._design(); return d?(d.structure||[]):[]; }
   _canDesign(){ if(!this.has('Configure study design')){ this._toast('Only the Builder can change the study design.'); return false; } if(this.state.environment!=='build'){ this._toast('Design changes are made in the Build environment. Switch to Build, then push to UAT and Live.'); return false; } return true; }
-  _envSwitchState(env){ const key=this.state.currentStudyId+(env==='live'?'':'@'+env); const sl=this.state.subjects[key]||[]; return {environment:env,entryDraft:null,entryReason:'',entryMsg:'',entryFormId:null,currentSiteId:'All',currentSubjectId:sl[0]?sl[0].id:'',selectedQueryId:null,fieldPanel:{...this.state.fieldPanel,open:false}}; }
+  _envSwitchState(env,sidArg){ const key=(sidArg!==undefined?sidArg:this.state.currentStudyId)+(env==='live'?'':'@'+env); const sl=this.state.subjects[key]||[]; return {environment:env,entryDraft:null,entryReason:'',entryMsg:'',entryFormId:null,currentSiteId:'All',currentSubjectId:sl[0]?sl[0].id:'',selectedQueryId:null,fieldPanel:{...this.state.fieldPanel,open:false}}; }
   toggleUserEnv(email,env){ return ()=>{
     const u=this.state.users.find(x=>x.email===email); if(!u||!['Builder','Data Manager'].includes(u.role)||!this.has('Manage user accounts')) return;
     const cur=this._envsOf(u); const nx=cur.includes(env)?cur.filter(x=>x!==env):[...cur,env];
@@ -2717,7 +2840,7 @@ class Component extends DCLogic {
   _sites(sid){ sid=sid||this.state.currentStudyId; const reg=(this.state.siteRegistry||{})[sid]; if(Array.isArray(reg)) return reg; const st=this.state.studies.find(s=>s.id===sid)||{}; return (st.sites||[]).map(l=>{ const p=String(l).split(' · '); return {code:p[0],name:p.slice(1).join(' · ')||p[0],institution:'',city:'',country:'',pi:'',ec:'',ecDate:'',target:0,status:'Active',activated:''}; }); }
   _siteLabel(x){ return x.code+' · '+x.name; }
   _setSites(sid,list){ this.setState({siteRegistry:{...(this.state.siteRegistry||{}),[sid]:list},studies:this.state.studies.map(s=>s.id===sid?{...s,sites:list.map(x=>this._siteLabel(x))}:s)}); }
-  _siteStaff(site){ return this.state.users.filter(u=>u.status!=='Revoked'&&this.SITE_ROLES.concat(['CRA / Monitor']).includes(u.role)&&String(u.sites||'').trim()!=='All'&&this._siteOk(u,site)); }
+  _siteStaff(site){ return this._orgUsers().filter(u=>u.status!=='Revoked'&&this.SITE_ROLES.concat(['CRA / Monitor']).includes(u.role)&&String(u.sites||'').trim()!=='All'&&this._siteOk(u,site)); }
   openSiteModal(code){ return ()=>{ const x=code?this._sites().find(s=>s.code===code):null; this.setState({siteModal:{open:true,edit:!!x,code:x?x.code:'',name:x?x.name:'',institution:x?x.institution:'',city:x?x.city:'',country:x?x.country:'India',pi:x?x.pi:'',ec:x?x.ec:'',ecDate:x?x.ecDate:'',target:x?String(x.target||''):'',err:''}}); }; }
   closeSiteModal=()=>this.setState({siteModal:{...this.state.siteModal,open:false}});
   setSiteModal(k){ return (e)=>this.setState({siteModal:{...this.state.siteModal,[k]:e.target.value,err:''}}); }
@@ -2731,7 +2854,7 @@ class Component extends DCLogic {
     if(list.some(x=>x.code.toLowerCase()===code.toLowerCase())){ this.setState({siteModal:{...M,err:'Site number '+code+' already exists in this study.'}}); return; }
     const site={...rec,status:'Pending',activated:''}; list.push(site); this._setSites(sid,list); this.setState({siteModal:{...M,open:false}});
     this._log([{env:'*',action:'Site registered',target:'Site '+this._siteLabel(site),field:'Status',newVal:'Pending',reason:'New site registered'}]);
-    this._email(this.state.users.filter(u=>u.role==='Study Administrator'&&u.status!=='Revoked'),'New site registered: '+this._siteLabel(site)+' · '+sid,'Hello,\n\n'+this._meName()+' registered a new site for study '+sid+'.\n\nSite: '+this._siteLabel(site)+'\nInstitution: '+(site.institution||'—')+'\nInvestigator: '+(site.pi||'—')+'\nEthics approval: '+(site.ec||'not yet recorded')+'\n\nThe site is Pending. Subjects can be registered once it is activated.'+this._sig(),'site');
+    this._email(this._orgUsers().filter(u=>u.role==='Study Administrator'&&u.status!=='Revoked'),'New site registered: '+this._siteLabel(site)+' · '+sid,'Hello,\n\n'+this._meName()+' registered a new site for study '+sid+'.\n\nSite: '+this._siteLabel(site)+'\nInstitution: '+(site.institution||'—')+'\nInvestigator: '+(site.pi||'—')+'\nEthics approval: '+(site.ec||'not yet recorded')+'\n\nThe site is Pending. Subjects can be registered once it is activated.'+this._sig(),'site');
     this._toast('Site '+this._siteLabel(site)+' registered as Pending. Activate it to allow enrolment.');
   };
   setSiteStatus(code,status){ return ()=>{
@@ -2741,7 +2864,7 @@ class Component extends DCLogic {
     this._setSites(sid,list);
     const act=status==='Active'?(old==='Closed'?'Site reopened':'Site activated'):'Site closed';
     this._log([{env:'*',action:act,target:'Site '+this._siteLabel(x),field:'Status',oldVal:old,newVal:status,reason:status==='Active'?('Ethics approval '+x.ec):'Enrolment stopped'}]);
-    const to=[...this.state.users.filter(u=>u.role==='Study Administrator'&&u.status!=='Revoked'),...this._siteStaff(this._siteLabel(x)),...this.state.users.filter(u=>u.name===x.pi)];
+    const to=[...this._orgUsers().filter(u=>u.role==='Study Administrator'&&u.status!=='Revoked'),...this._siteStaff(this._siteLabel(x)),...this._orgUsers().filter(u=>u.name===x.pi)];
     this._email(to,act+': '+this._siteLabel(x)+' · '+sid,'Hello,\n\nSite '+this._siteLabel(x)+' in study '+sid+' is now '+status+'.\n'+(status==='Active'?'Subjects can now be registered at this site.':'No new subjects can be registered. Existing data is kept and remains available for review.')+this._sig(),'site');
     this._toast(act+': '+this._siteLabel(x)+'.');
   }; }
@@ -2777,9 +2900,70 @@ class Component extends DCLogic {
   toggleRaiseFlag(k){ return ()=>this.setState({raiseQ:{...this.state.raiseQ,[k]:!this.state.raiseQ[k]}}); }
   setRaiseLevel(lv){ return ()=>this.setState({raiseQ:{...this.state.raiseQ,level:lv,err:''}}); }
 
+  // =====================================================================
+  // ORGANISATIONS — multi-client SaaS (Platform Admin → Client Admin → study roles)
+  // =====================================================================
+  ORG_COLORS=['#0f766e','#1d4ed8','#7c3aed','#b45309','#be185d','#334155'];
+  SEED_ORGS=[
+    {id:'org-acme',name:'Acme Clinical Research',edcName:'edcentra',logo:'e',color:'#0f766e',domain:'edc.blankfil.com',contact:'p.nair@acmeclinical.com',plan:'Per study',status:'Active',created:'01 Sep 2026'},
+    {id:'org-nova',name:'Nova Trials Pvt Ltd',edcName:'NovaCapture',logo:'N',color:'#7c3aed',domain:'edc.novatrials.in',contact:'k.rao@novatrials.in',plan:'Per study',status:'Active',created:'15 Nov 2026'},
+  ];
+  SEED_ORG_USERS=[
+    {name:'Priya Nair',email:'p.nair@acmeclinical.com',role:'Client Admin',orgId:'org-acme',sites:'All',status:'Active',last:'—',mfa:true,username:'p.nair'},
+    {name:'Kiran Rao',email:'k.rao@novatrials.in',role:'Client Admin',orgId:'org-nova',sites:'All',status:'Active',last:'—',mfa:true,username:'k.rao'},
+  ];
+  _orgs(){ return (this.state.orgs&&this.state.orgs.length)?this.state.orgs:this.SEED_ORGS; }
+  _uOrg(u){ if(!u||u.role==='Platform Admin') return null; return u.orgId||'org-acme'; }
+  _sOrg(st){ return (st&&st.orgId)||'org-acme'; }
+  _isPA(){ const me=this._me(); return !!me&&me.role==='Platform Admin'; }
+  _curOrgId(){ const me=this._me(); if(me&&me.role!=='Platform Admin') return this._uOrg(me); return this.state.currentOrgId||((this._orgs()[0]||{}).id)||'org-acme'; }
+  _curOrg(){ const id=this._curOrgId(); return this._orgs().find(o=>o.id===id)||{id,name:'—',edcName:'edcentra',logo:'e',color:'#0f766e',status:'Active'}; }
+  _orgUsers(){ const oid=this._curOrgId(); return (this.state.users||[]).filter(u=>this._uOrg(u)===oid); }
+  _orgStudies(oid){ oid=oid||this._curOrgId(); return (this.state.studies||[]).filter(s=>this._sOrg(s)===oid); }
+  _orgMail(){ const all=this.state.outbox||[]; if(this._isPA()) return all; const ids={}; this._orgUsers().forEach(u=>{ ids[u.email]=1; }); return all.filter(m=>ids[m.to]); }
+  _orgSwitchState(oid){ const st=(this.state.studies||[]).filter(s=>this._sOrg(s)===oid); const sid=st[0]?st[0].id:''; const env=this.state.environment; const sl=this.state.subjects[sid+(env==='live'?'':'@'+env)]||[]; const v=(this.state.structure[sid]||[])[0]; const f=v&&v.forms[0]; return {currentOrgId:oid,currentStudyId:sid,currentSubjectId:sl[0]?sl[0].id:'',currentSiteId:'All',entryFormId:null,entryDraft:null,selectedQueryId:null,selectedVisitId:v?v.id:undefined,selectedFormId:f?f.id:undefined,selectedFieldId:undefined,fieldPanel:{...this.state.fieldPanel,open:false}}; }
+  setCurrentOrg=(e)=>{ if(!this._isPA()) return; this.setState(this._orgSwitchState(e.target.value)); };
+  openOrgWorkspace(id){ return ()=>{ if(!this._isPA()) return; this.setState({...this._orgSwitchState(id),route:'dashboard'}); }; }
+  openOrgModal(id){ return ()=>{ const o=id?this._orgs().find(x=>x.id===id):null; if(!o&&!this._isPA()) return; this.setState({orgModal:{open:true,edit:!!o,id:o?o.id:'',name:o?o.name:'',edcName:o?o.edcName:'',logo:o?o.logo:'',color:o?o.color:'#1d4ed8',domain:o?(o.domain||''):'',contact:o?(o.contact||''):'',plan:o?(o.plan||'Per study'):'Per study',adminFirst:'',adminLast:'',adminEmail:'',err:''}}); }; }
+  closeOrgModal=()=>this.setState({orgModal:{...this.state.orgModal,open:false}});
+  setOrgModal(k){ return (e)=>this.setState({orgModal:{...this.state.orgModal,[k]:e.target.value,err:''}}); }
+  pickOrgColor(c){ return ()=>this.setState({orgModal:{...this.state.orgModal,color:c}}); }
+  saveOrg=()=>{
+    const M=this.state.orgModal; const me=this._me(); const isPA=this._isPA(); const isCA=!!me&&me.role==='Client Admin';
+    if(!isPA&&!(isCA&&M.edit&&M.id===this._curOrgId())) return;
+    const name=String(M.name||'').trim(); const edc=String(M.edcName||'').trim()||name;
+    if(!name){ this.setState({orgModal:{...M,err:'Organisation name is required.'}}); return; }
+    const logo=(String(M.logo||'').trim()||edc.charAt(0)||'E').slice(0,2);
+    const rec={name,edcName:edc,logo,color:M.color||'#1d4ed8',domain:String(M.domain||'').trim(),contact:String(M.contact||'').trim(),plan:M.plan||'Per study'};
+    const n=this._now();
+    if(M.edit){
+      const orgs=this._orgs().map(o=>o.id===M.id?{...o,...rec}:o);
+      this.setState({orgs,orgModal:{...M,open:false}});
+      this._log([{action:'Organisation updated',target:'Organisation: '+name,field:'Branding',newVal:edc,reason:'Settings changed',study:'*',env:'*',org:M.id}]);
+      this._toast('Saved settings for '+name+'.'); return;
+    }
+    if(!isPA) return;
+    const first=String(M.adminFirst||'').trim(), last=String(M.adminLast||'').trim(), em=String(M.adminEmail||'').trim();
+    if(!first||!last||!em){ this.setState({orgModal:{...M,err:'Enter the first Client Admin\'s first name, last name and email.'}}); return; }
+    if(this.state.users.some(u=>u.email.toLowerCase()===em.toLowerCase())){ this.setState({orgModal:{...M,err:'A user with this email already exists.'}}); return; }
+    const id='org-'+Math.random().toString(36).slice(2,7); const tp=this._tempPw();
+    let uname=this._genUsername(first,last); if(this.state.users.some(u=>(u.username||'')===uname)) uname=uname+Math.floor(Math.random()*90+10);
+    const u={name:first+' '+last,email:em,role:'Client Admin',orgId:id,sites:'All',status:'Pending',last:'—',mfa:false,username:uname,password:tp,mustChange:true,envs:['live']};
+    this.setState({orgs:[...this._orgs(),{id,...rec,status:'Active',created:n.day}],users:[...this.state.users,u],orgModal:{...M,open:false}});
+    this._log([{action:'Organisation created',target:'Organisation: '+name,field:'Client Admin',newVal:u.name,reason:'New client onboarded',study:'*',env:'*',org:id}]);
+    this._email([u],'Your '+edc+' EDC is ready','Hello '+u.name+',\n\n'+name+' now has its own EDC workspace, '+edc+(rec.domain?(', at https://'+rec.domain):'')+'.\n\nYou are the Client Admin: you can create studies, register sites and add your team.\n\nUsername: '+uname+'\nEmail: '+em+'\nTemporary password: '+tp+'\n\nYou will be asked to set your own password when you first sign in.'+this._sig(),'invite');
+    this._toast('Client '+name+' created. The invitation for '+u.name+' is in EDC notifications.');
+  };
+  setOrgStatus(id,status){ return ()=>{
+    if(!this._isPA()) return; const o=this._orgs().find(x=>x.id===id); if(!o) return;
+    this.setState({orgs:this._orgs().map(x=>x.id===id?{...x,status}:x)});
+    this._log([{action:status==='Suspended'?'Organisation suspended':'Organisation reactivated',target:'Organisation: '+o.name,field:'Status',oldVal:o.status,newVal:status,reason:status==='Suspended'?'Access stopped by the EDC provider':'Access restored',study:'*',env:'*',org:id}]);
+    this._toast(o.name+' is now '+status.toLowerCase()+'.'+(status==='Suspended'?' Its users cannot sign in.':''));
+  }; }
+
   renderVals(){
     const S=this.state, C=this.C; const R=this._routeOk(S.route);
-    const titles={dashboard:['Study Dashboard','ONCO-2741 · A Phase II study of ONC-114 in advanced solid tumors'],builder:['Study Builder','Design eCRFs, edit checks and field-level role visibility'],entry:['Data Entry','Subject casebook — enter and correct clinical data'],queries:['Query Management','Raise, answer and close data queries'],audit:['Audit Trail','21 CFR Part 11 compliant · immutable event log'],users:['Users & Roles','Manage accounts, roles and privilege matrix'],reports:['Reports & Exports','Standard reports, dashboards and raw-data extracts'],outbox:['EDC notifications','Test mode · emails the system would send'],sites:['Sites','Register, activate and close study sites']};
+    const titles={dashboard:['Study Dashboard','ONCO-2741 · A Phase II study of ONC-114 in advanced solid tumors'],builder:['Study Builder','Design eCRFs, edit checks and field-level role visibility'],entry:['Data Entry','Subject casebook — enter and correct clinical data'],queries:['Query Management','Raise, answer and close data queries'],audit:['Audit Trail','21 CFR Part 11 compliant · immutable event log'],users:['Users & Roles','Manage accounts, roles and privilege matrix'],reports:['Reports & Exports','Standard reports, dashboards and raw-data extracts'],outbox:['EDC notifications','Test mode · emails the system would send'],sites:['Sites','Register, activate and close study sites'],org:['Organisation settings','Branding and details of this client organisation'],clients:['Client organisations','Platform Admin · onboard and manage EDC clients']};
 
     // nav
     const nav=[
@@ -2790,8 +2974,10 @@ class Component extends DCLogic {
       {id:'audit',label:'Audit Trail',glyph:'≣'},
       {id:'users',label:'Users & Roles',glyph:'◎'},
       {id:'sites',label:'Sites',glyph:'⌂'},
+      {id:'org',label:'Organisation',glyph:'◆'},
+      {id:'clients',label:'Client organisations',glyph:'▣'},
       {id:'reports',label:'Reports',glyph:'▧'},
-      {id:'outbox',label:'EDC notifications',glyph:'✉',badge:(S.outbox||[]).filter(m=>!m.read).length?String((S.outbox||[]).filter(m=>!m.read).length):''},
+      {id:'outbox',label:'EDC notifications',glyph:'✉',badge:this._orgMail().filter(m=>!m.read).length?String(this._orgMail().filter(m=>!m.read).length):''},
     ];
     const navOk=this._navAllowed();
     const navItems=nav.filter(n=>navOk.includes(n.id)).map(n=>{const a=n.id===R;return{...n,go:this.go(n.id),
@@ -2812,7 +2998,7 @@ class Component extends DCLogic {
     // builder decoration
     const curStudyId=S.currentStudyId;
     const curStudy=S.studies.find(s=>s.id===curStudyId)||{};
-    const studyOptions=S.studies.map(s=>({id:s.id,short:s.short}));
+    const studyOptions=this._orgStudies().map(s=>({id:s.id,short:s.short}));
     const roleOptions=this.ROLES.map(r=>({v:r,ab:this.ROLE_ABBR[r]||r}));
     const envOptions=[{v:'build',name:'Build'},{v:'uat',name:'UAT'},{v:'live',name:'Live'}].filter(e=>!me||this._envsOf(me).includes(e.v));
     const envMeta=S.studyEnv[curStudyId]||{build:'0.0.0',uat:'',live:'',dirty:false};
@@ -2820,7 +3006,7 @@ class Component extends DCLogic {
     const envLabel={build:'Build Environment',uat:'UAT Environment',live:'Live Environment'}[S.environment];
     const envAccent={build:'#b45309',uat:'#2563eb',live:'#166534'}[S.environment];
     const envSelectStyle=`border:1px solid ${envAccent};border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:700;background:#fff;color:${envAccent};cursor:pointer`;
-    const canPromote=['Builder','Study Administrator','Super Admin'].includes(S.currentRole);
+    const canPromote=['Builder','Study Administrator','Platform Admin'].includes(S.currentRole);
     const pushBtnStyle='padding:6px 12px;border-radius:8px;border:none;background:#0e1a1f;color:#fff;font-size:12px;font-weight:600;cursor:pointer';
     const showPushUat=canPromote&&S.environment==='build';
     const showPushLive=canPromote&&S.environment==='uat';
@@ -2985,14 +3171,14 @@ class Component extends DCLogic {
 
     // audit
     const actionColor={'Data frozen':'#2563eb','Data unfrozen':'#2563eb','Data unlocked':'#475569','DM review performed':'#7c3aed','User logout':'#647787','User created':'#be185d','Access revoked':'#b91c1c','Password reset':'#be185d','Study created':'#0f766e','Subject registered':'#0f766e','Version released':'#166534','Re-queried':'#b45309','Data exported':'#475569','Signature removed':'#b91c1c','Data entered':'#0f766e','Data modified':'#b45309','Query raised':'#b91c1c','Query answered':'#1e40af','Query closed':'#166534','Form signed':'#7c3aed','SDV performed':'#0891b2','Data locked':'#475569','User login':'#647787','Role changed':'#be185d','Form published':'#0f766e'};
-    const auditBase=S.audit.filter(a=>a.study==='*'||((!a.study||a.study===curStudyId)&&((a.env||'live')===S.environment||a.env==='*')));
+    const auditBase=S.audit.filter(a=>(a.org||'org-acme')===this._curOrgId()).filter(a=>a.study==='*'||((!a.study||a.study===curStudyId)&&((a.env||'live')===S.environment||a.env==='*')));
     const afOpts=['All actions',...Array.from(new Set(auditBase.map(a=>a.action)))];
     const aqs=String(S.auditSearch||'').toLowerCase();
     const auditRows=auditBase.filter(a=>(S.auditFilter==='All actions'||a.action===S.auditFilter)&&(!aqs||[a.user,a.role,a.action,a.target,a.field,a.oldVal,a.newVal,a.reason].join(' ').toLowerCase().includes(aqs))).slice(0,300).map((a,i)=>({...a,
       dotColor:actionColor[a.action]||'#647787',zebra:i%2?'#fafbfb':'#fff'}));
 
     // users
-    const users=S.users.map(u=>{const m={Active:[C.greenBg,C.greenFg],Locked:[C.redFg+'22',C.redFg],Revoked:['#fde2e2',C.redFg],Pending:[C.amberBg,C.amberFg]}[u.status]||['#eef2f3','#647787'];
+    const users=this._orgUsers().map(u=>{const m={Active:[C.greenBg,C.greenFg],Locked:[C.redFg+'22',C.redFg],Revoked:['#fde2e2',C.redFg],Pending:[C.amberBg,C.amberFg]}[u.status]||['#eef2f3','#647787'];
       const _canAdmin=this.has('Manage user accounts');
       return {...u,initials:u.name.split(' ').map(w=>w[0]).join('').slice(0,2),statusStyle:`display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;background:${m[0]};color:${m[1]}`,
         showRevoke:_canAdmin&&u.status==='Active',revoke:()=>this.setState({showRevoke:true,revokeEmail:u.email,revokeReason:''}),revoked:u.status==='Revoked',highlight:u.role===S.currentRole,showReset:_canAdmin&&u.status!=='Revoked',resetPw:this.adminResetPw(u.email),isMe:u.email===S.currentUser,
@@ -3040,7 +3226,7 @@ class Component extends DCLogic {
     const queryTotal=studyQs.filter(q=>q.status!=='Cancelled').length; const a1=queryTotal?qOpenL.length/queryTotal*100:0, a2=queryTotal?(qOpenL.length+qAnsL.length)/queryTotal*100:0;
     const donut=queryTotal?`conic-gradient(#f59e0b 0 ${a1}%, #3b82f6 ${a1}% ${a2}%, #22c55e ${a2}% 100%)`:'conic-gradient(#e3e8ea 0 100%)';
     const queryStats=[{label:'Open',n:qOpenL.length,color:'#f59e0b'},{label:'Answered',n:qAnsL.length,color:'#3b82f6'},{label:'Closed',n:qClosedL.length,color:'#22c55e'}];
-    const activity=S.audit.filter(a=>(!a.study||a.study===curStudyId)&&((a.env||'live')===S.environment||a.env==='*')).slice(0,6).map(a=>({who:a.user,what:String(a.action).toLowerCase()+' · '+a.target+(a.field&&a.field!=='—'?' ('+a.field+')':''),when:a.ts,role:a.role,color:actionColor[a.action]||'#647787'}));
+    const activity=S.audit.filter(a=>(a.org||'org-acme')===this._curOrgId()&&(!a.study||a.study===curStudyId)&&((a.env||'live')===S.environment||a.env==='*')).slice(0,6).map(a=>({who:a.user,what:String(a.action).toLowerCase()+' · '+a.target+(a.field&&a.field!=='—'?' ('+a.field+')':''),when:a.ts,role:a.role,color:actionColor[a.action]||'#647787'}));
     const noActivity=activity.length===0;
 
     // ---- data entry (live) ----
@@ -3163,11 +3349,33 @@ class Component extends DCLogic {
     const canAdminUsers=this.has('Manage user accounts');
     const nu=S.newUser;
     const nuUsername=(nu.first||nu.last)?this._genUsername(nu.first,nu.last):'—';
-    const revokeOptions=S.users.filter(u=>u.status!=='Revoked').map(u=>({email:u.email,label:u.name+' · '+u.role}));
+    const revokeOptions=this._orgUsers().filter(u=>u.status!=='Revoked').map(u=>({email:u.email,label:u.name+' · '+u.role}));
     const featDefs=[{k:'dmReview',name:'DM review'},{k:'sdv',name:'Source Data Verification (SDV)'},{k:'partialSdv',name:'Partial SDV'},{k:'dataFreeze',name:'Data freeze'},{k:'randomization',name:'Randomization'},{k:'etmf',name:'eTMF'},{k:'ctms',name:'CTMS'},{k:'eisf',name:'eISF'}];
     const sfeat=S.studyFeatures[curStudyId]||{};
     const studyFeatures=featDefs.map(d=>{const on=!!sfeat[d.k];return{...d,on,toggle:this.toggleStudyFeature(d.k),tStyle:tgStyle(on),tKnob:tgKnob(on)};});
-    const roleForNewUser=this.ROLES;
+    const roleForNewUser=this.ROLES.filter(r=>r!=='Platform Admin');
+
+    // ---- organisations / branding ----
+    const curOrg=this._curOrg(); const isPA=this._isPA();
+    const brandName=curOrg.edcName||'edcentra', brandLogo=curOrg.logo||'e', brandSub=curOrg.name||'Clinical EDC';
+    const brandLogoStyle=`width:34px;height:34px;border-radius:9px;background:${curOrg.color||'#0f766e'};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:${String(brandLogo).length>1?14:17}px;letter-spacing:-.5px;flex-shrink:0`;
+    const orgOptions=this._orgs().map(o=>({id:o.id,name:o.name+(o.status==='Suspended'?' (suspended)':'')}));
+    const orgStudies=this._orgStudies(); const orgUsers=this._orgUsers();
+    const orgSiteCount=orgStudies.reduce((n,st)=>n+this._sites(st.id).length,0);
+    const orgInfo={...curOrg,domainText:curOrg.domain?('https://'+curOrg.domain):'Not set',contactText:curOrg.contact||'—',planText:curOrg.plan||'—',studies:String(orgStudies.length),users:String(orgUsers.length),sites:String(orgSiteCount),
+      admins:orgUsers.filter(u=>u.role==='Client Admin').map(u=>u.name+' ('+u.email+')').join(', ')||'—',studyList:orgStudies.map(st=>st.id+' · '+st.title).join('\n')||'No studies yet',
+      statusStyle:`display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;${curOrg.status==='Suspended'?'background:#fde2e2;color:#b91c1c':'background:#dcfce7;color:#166534'}`};
+    const canEditOrg=isPA||S.currentRole==='Client Admin';
+    const orgRows=this._orgs().map(o=>{ const st=(S.studies||[]).filter(x=>this._sOrg(x)===o.id); const us=(S.users||[]).filter(u=>this._uOrg(u)===o.id); return {...o,
+      logoStyle:`width:28px;height:28px;border-radius:7px;background:${o.color||'#0f766e'};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0`,
+      studies:String(st.length),users:String(us.length),admins:us.filter(u=>u.role==='Client Admin').map(u=>u.name).join(', ')||'—',domainText:o.domain||'—',
+      statusStyle:`display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;${o.status==='Suspended'?'background:#fde2e2;color:#b91c1c':'background:#dcfce7;color:#166534'}`,
+      isCurrent:o.id===this._curOrgId(),edit:this.openOrgModal(o.id),open:this.openOrgWorkspace(o.id),suspend:this.setOrgStatus(o.id,'Suspended'),reactivate:this.setOrgStatus(o.id,'Active'),isActive:o.status!=='Suspended',isSuspended:o.status==='Suspended'}; });
+    const OM=S.orgModal||{open:false};
+    const orgColorChips=this.ORG_COLORS.map(c=>({c,pick:this.pickOrgColor(c),style:`width:28px;height:28px;border-radius:8px;cursor:pointer;background:${c};border:${OM.color===c?'3px solid #0e1a1f':'3px solid transparent'}`}));
+    const omPreviewName=String(OM.edcName||'').trim()||String(OM.name||'').trim()||'Your EDC';
+    const omPreviewLogo=(String(OM.logo||'').trim()||omPreviewName.charAt(0)).slice(0,2);
+    const omPreviewStyle=`width:34px;height:34px;border-radius:9px;background:${OM.color||'#1d4ed8'};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0`;
 
     // ---- sites ----
     const canManageSites=this.has('Manage user accounts');
@@ -3176,7 +3384,7 @@ class Component extends DCLogic {
       return {...x,label:lbl,inst:x.institution||'—',loc:[x.city,x.country].filter(Boolean).join(', ')||'—',piName:x.pi||'—',ecText:x.ec?(x.ec+(x.ecDate?' · '+x.ecDate:'')):'Not recorded',enrol:subs.length+' / '+(x.target||'—'),oq:String(oq),forms:exp?Math.round(saved/exp*100)+'%':'—',staff:staff||'No site staff assigned',statusStyle:`display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;background:${c[0]};color:${c[1]}`,
         canActivate:canManageSites&&x.status!=='Active',activateLabel:x.status==='Closed'?'Reopen':'Activate',canCloseSite:canManageSites&&x.status==='Active',canEditSite:canManageSites,edit:this.openSiteModal(x.code),activate:this.setSiteStatus(x.code,'Active'),closeSite:this.setSiteStatus(x.code,'Closed')}; });
     const SM=S.siteModal||{open:false};
-    const piOptions=['',...S.users.filter(u=>['Principal Investigator','Co-Investigator'].includes(u.role)&&u.status!=='Revoked').map(u=>u.name)];
+    const piOptions=['',...this._orgUsers().filter(u=>['Principal Investigator','Co-Investigator'].includes(u.role)&&u.status!=='Revoked').map(u=>u.name)];
     const siteKpis=[{label:'Sites',value:String(siteRows.length)},{label:'Active',value:String(siteRows.filter(x=>x.status==='Active').length)},{label:'Pending activation',value:String(siteRows.filter(x=>x.status==='Pending').length)},{label:'Closed',value:String(siteRows.filter(x=>x.status==='Closed').length)}];
     // ---- add-user: sites + environments ----
     const NU=S.newUser||{}; const nuEnvEditable=['Builder','Data Manager'].includes(NU.role);
@@ -3273,7 +3481,7 @@ class Component extends DCLogic {
       currentStudyId:curStudyId, studyOptions, onStudyChange:this.onStudyChange, curStudy, canCreateStudy,
       onOpenNewStudy:this.openNewStudy, showNewStudy:S.showNewStudy, newStudy:S.newStudy, closeNewStudy:this.closeNewStudy, createStudy:this.createStudy,
       nsSites:this.onNewStudy('sites'), nsTitle:this.onNewStudy('title'), nsProtocol:this.onNewStudy('protocol'), nsEnroll:this.onNewStudy('enrollment'), nsRandom:this.onNewStudy('randomization'), nsBlind:this.onNewStudy('blinding'), nsBuilder:this.onNewStudy('builder'),
-      builderOptions:this.state.users.filter(u=>u.role==='Builder').map(u=>u.name), randomOptions:['Yes','No'], blindOptions:['None','Single','Double','Triple'],
+      builderOptions:this._orgUsers().filter(u=>u.role==='Builder').map(u=>u.name), randomOptions:['Yes','No'], blindOptions:['None','Single','Double','Triple'],
       visTree, onAddVisit:this.addVisit, currentFormName,
       previewRows, pvHiddenLabel, pvFiringLabel, pvEmpty, pvHasFiring:pvFiring>0, clearPv:this.clearPv, runPvCheck:this.runPvCheck,
       designTabStyle, previewTabStyle, isDesign:S.builderMode==='design', isPreview:S.builderMode==='preview', setDesign:this.setBuilderMode('design'), setPreview:this.setBuilderMode('preview'),
@@ -3293,21 +3501,25 @@ class Component extends DCLogic {
       loginHasErr:!!(S.login||{}).err, loginHasInfo:!!(S.login||{}).info,
       lgEmail:this.setLogin('email'), lgPw:this.setLogin('pw'), lgNew:this.setLogin('newPw'), lgNew2:this.setLogin('newPw2'),
       doLogin:this.doLogin, doChangePw:this.doChangePw, forgotPw:this.forgotPw,
-      demoAccounts:S.users.filter(u=>u.status!=='Revoked').map(u=>({name:u.name,role:u.role,email:u.email,abbr:this.ROLE_ABBR[u.role]||u.role,pick:this.pickDemo(u.email),pwNote:u.password?'own password':'Test@123'})),
+      demoAccounts:S.users.filter(u=>u.status!=='Revoked').map(u=>({orgName:this._uOrg(u)?((this._orgs().find(o=>o.id===this._uOrg(u))||{}).name||''):'EDC provider',name:u.name,role:u.role,email:u.email,abbr:this.ROLE_ABBR[u.role]||u.role,pick:this.pickDemo(u.email),pwNote:u.password?'own password':'Test@123'})),
       meName:me?me.name:'', meEmail:me?me.email:'', meInitials:me?me.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase():'—',
       roleFull:S.currentRole,
       toast:S.toast||'', hasToast:!!S.toast,
       confirmDel:S.confirmDel||{open:false}, confirmDelOpen:!!(S.confirmDel||{}).open, cancelDeleteForm:this.cancelDeleteForm, doDeleteForm:this.doDeleteForm,
+      brandName, brandLogo, brandSub, brandLogoStyle, isPlatformAdmin:isPA, orgOptions, currentOrgId:this._curOrgId(), setCurrentOrg:this.setCurrentOrg,
+      orgInfo, canEditOrg, editMyOrg:this.openOrgModal(this._curOrgId()), orgRows, openNewOrg:this.openOrgModal(''), isOrg:R==='org', isClients:R==='clients',
+      orgModal:OM, orgModalOpen:!!OM.open, orgModalNew:!OM.edit, orgModalEdit:!!OM.edit, orgModalHasErr:!!OM.err, closeOrgModal:this.closeOrgModal, saveOrg:this.saveOrg, orgColorChips, omPreviewName, omPreviewLogo, omPreviewStyle,
+      omName:this.setOrgModal('name'), omEdc:this.setOrgModal('edcName'), omLogo:this.setOrgModal('logo'), omDomain:this.setOrgModal('domain'), omContact:this.setOrgModal('contact'), omPlan:this.setOrgModal('plan'), omFirst:this.setOrgModal('adminFirst'), omLast:this.setOrgModal('adminLast'), omEmail:this.setOrgModal('adminEmail'), planOptions:['Per study','Per study + modules','Enterprise'],
       confirmReset:!!S.confirmReset, askReset:this.askReset, cancelReset:this.cancelReset, resetTestData:this.resetTestData,
       storeWarn:!!S._loaded&&!S.storeOk,
-      outboxList:(S.outboxFilter==='Mine'?(S.outbox||[]).filter(m=>m.to===S.currentUser):(S.outbox||[])).map(m=>({...m,open:this.openEmail(m.id),kindLabel:({invite:'Invitation',reset:'Password',query:'Query',release:'Release',access:'Access',study:'Study'})[m.kind]||'Info',
+      outboxList:(S.outboxFilter==='Mine'?this._orgMail().filter(m=>m.to===S.currentUser):this._orgMail()).map(m=>({...m,open:this.openEmail(m.id),kindLabel:({invite:'Invitation',reset:'Password',query:'Query',release:'Release',access:'Access',study:'Study'})[m.kind]||'Info',
         rowStyle:`display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #f0f3f4;padding:12px 16px;cursor:pointer;font-family:inherit;${m.id===S.selectedEmailId?'background:#f2f9f8;border-left:3px solid #0f766e':'background:#fff;border-left:3px solid transparent'}`,
         subjStyle:`font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:${m.read?500:700};color:#16202b`})),
-      outboxEmpty:((S.outboxFilter==='Mine'?(S.outbox||[]).filter(m=>m.to===S.currentUser):(S.outbox||[])).length===0),
+      outboxEmpty:((S.outboxFilter==='Mine'?this._orgMail().filter(m=>m.to===S.currentUser):this._orgMail()).length===0),
       selEmail:(S.outbox||[]).find(m=>m.id===S.selectedEmailId)||null, hasSelEmail:!!(S.outbox||[]).find(m=>m.id===S.selectedEmailId), noSelEmail:!(S.outbox||[]).find(m=>m.id===S.selectedEmailId),
       obAllStyle:`padding:6px 13px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid ${S.outboxFilter!=='Mine'?'#0f766e':'#e3e8ea'};background:${S.outboxFilter!=='Mine'?'#0f766e':'#fff'};color:${S.outboxFilter!=='Mine'?'#fff':'#647787'}`,
       obMineStyle:`padding:6px 13px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid ${S.outboxFilter==='Mine'?'#0f766e':'#e3e8ea'};background:${S.outboxFilter==='Mine'?'#0f766e':'#fff'};color:${S.outboxFilter==='Mine'?'#fff':'#647787'}`,
-      obAll:this.setOutboxFilter('All'), obMine:this.setOutboxFilter('Mine'), markAllRead:this.markAllRead, clearOutbox:this.clearOutbox, outboxCount:(S.outbox||[]).length,
+      obAll:this.setOutboxFilter('All'), obMine:this.setOutboxFilter('Mine'), markAllRead:this.markAllRead, clearOutbox:this.clearOutbox, outboxCount:this._orgMail().length,
       raiseQ:S.raiseQ||{open:false}, raiseQOpen:!!(S.raiseQ||{}).open, raiseQHasErr:!!(S.raiseQ||{}).err, closeRaiseQ:this.closeRaiseQ, submitRaiseQ:this.submitRaiseQ,
       rqSubject:this.setRaiseQ('subject'), rqField:this.setRaiseQ('field'), rqAssign:this.setRaiseQ('assignedTo'), rqPrio:this.setRaiseQ('priority'), rqText:this.setRaiseQ('text'),
       rqSubjects:[{id:'',label:'Select subject…'},...subjectList.map(x=>({id:x.id,label:x.id+' · '+x.site}))], rqFields:[{varName:'',disp:'Select field…'},...envVars],
