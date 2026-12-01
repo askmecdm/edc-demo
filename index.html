@@ -293,17 +293,24 @@
           <div style="font-size:11.5px;color:#8b9aa6;margin:3px 0 14px">{{ curStudy.short }} · {{ curStudy.blinding }}-blind · n={{ curStudy.enrollment }}</div>
           <div style="display:flex;flex-direction:column;gap:14px">
             <sc-for list="{{ visTree }}" as="v" hint-placeholder-count="3">
-              <div>
+              <div onDragOver="{{ v.dragOver }}" onDrop="{{ v.drop }}" style="{{ v.boxStyle }}">
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
                   <span style="font-size:12px;font-weight:700;color:#16202b;flex:1;text-transform:uppercase;letter-spacing:.3px">{{ v.name }}</span>
                   <button onClick="{{ v.copy }}" title="Duplicate visit and all its forms" style="font-size:10.5px;color:#0f766e;background:#e6f4f2;border:none;border-radius:6px;padding:2px 7px;font-weight:600;cursor:pointer">copy</button>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:2px;padding-left:2px">
                   <sc-for list="{{ v.forms }}" as="fm" hint-placeholder-count="2">
-                    <div style="{{ fm.style }}" draggable="true" onDragStart="{{ fm.dragStart }}" onDragOver="{{ fm.dragOver }}" onDrop="{{ fm.drop }}" title="Drag to reorder">
+                    <div style="{{ fm.style }}" draggable="true" onDragStart="{{ fm.dragStart }}" onDragOver="{{ fm.dragOver }}" onDrop="{{ fm.drop }}" onDragEnd="{{ fm.dragEnd }}" title="Drag to reorder or move to another visit · hold Ctrl while dropping to copy">
                       <span style="color:#b9c4c9;font-size:12px;cursor:grab">⠿</span>
                       <span onClick="{{ fm.select }}" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fm.name }}</span>
-                      <button onClick="{{ fm.copy }}" title="Duplicate form" aria-label="Duplicate form" style="font-size:12px;color:#8b9aa6;background:transparent;border:none;padding:1px 3px;cursor:pointer">⧉</button>
+                      <button onClick="{{ fm.openCopy }}" title="Copy this form (to this or another visit)" aria-label="Duplicate form" style="font-size:12px;color:#8b9aa6;background:transparent;border:none;padding:1px 3px;cursor:pointer">⧉</button>
+                      <sc-if value="{{ fm.menuOpen }}" hint-placeholder-val="">
+                        <div onClick="{{ closeCopyMenu }}" style="position:fixed;inset:0;z-index:40;cursor:default"></div>
+                        <div style="position:absolute;right:0;top:30px;z-index:41;width:220px;background:#fff;border:1px solid #e3e8ea;border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.16);overflow:hidden;cursor:default">
+                          <div style="padding:8px 11px;font-size:10.5px;font-weight:700;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid #eef2f3">Copy "{{ fm.name }}" to</div>
+                          <sc-for list="{{ fm.targets }}" as="tv" hint-placeholder-count="3"><button onClick="{{ tv.go }}" style="display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #f4f6f7;background:#fff;padding:8px 11px;font-size:12.5px;font-weight:600;color:#16202b;cursor:pointer;font-family:inherit">→ {{ tv.name }}<span style="font-weight:400;color:#8b9aa6;font-size:11px">{{ tv.note }}</span></button></sc-for>
+                        </div>
+                      </sc-if>
                       <button onClick="{{ fm.del }}" title="Delete form" aria-label="Delete form" style="font-size:12px;color:#b91c1c;background:transparent;border:none;padding:1px 4px;cursor:pointer">✕</button>
                     </div>
                   </sc-for>
@@ -393,6 +400,7 @@
                   </div>
                   <sc-if value="{{ pvEmpty }}" hint-placeholder-val=""><div style="font-size:13px;color:#a3b0b8;text-align:center;padding:20px">This form has no fields yet. Add some from the palette in Design mode.</div></sc-if>
                   <sc-for list="{{ previewRows }}" as="f" hint-placeholder-count="8">
+                    <sc-if value="{{ f.isInstr }}" hint-placeholder-val=""><div style="display:flex;gap:9px;align-items:flex-start;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 13px;font-size:13px;line-height:1.5;color:#1e3a8a;margin-bottom:15px"><span style="font-weight:700;flex-shrink:0">ℹ</span><span style="white-space:pre-wrap">{{ f.text }}</span></div></sc-if>
                     <sc-if value="{{ f.isSection }}" hint-placeholder-val=""><div style="font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#0f766e;margin:18px 0 12px;padding-bottom:7px;border-bottom:1px solid #eef2f3">{{ f.label }}</div></sc-if>
                     <sc-if value="{{ f.isField }}" hint-placeholder-val="">
                       <div style="margin-bottom:15px">
@@ -400,11 +408,11 @@
                         <sc-if value="{{ f.isDependent }}" hint-placeholder-val=""><div class="mono" style="font-size:10.5px;color:#9a3412;margin:-2px 0 6px">{{ f.dependText }}</div></sc-if>
                         <sc-if value="{{ f.isInput }}" hint-placeholder-val="">
                           <div style="position:relative;display:flex;align-items:center">
-                            <input value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" placeholder="{{ f.placeholder }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;padding-right:44px">
+                            <input type="{{ f.inputType }}" value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" placeholder="{{ f.placeholder }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;padding-right:44px">
                             <sc-if value="{{ f.hasUnit }}" hint-placeholder-val=""><span class="mono" style="position:absolute;right:12px;font-size:12px;color:#8b9aa6">{{ f.unit }}</span></sc-if>
                           </div>
                         </sc-if>
-                        <sc-if value="{{ f.isDate }}" hint-placeholder-val=""><input type="date" value="{{ f.value }}" onInput="{{ f.onChange }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></sc-if>
+                        <sc-if value="{{ f.isDate }}" hint-placeholder-val=""><input type="{{ f.dateType }}" value="{{ f.value }}" onInput="{{ f.onChange }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></sc-if>
                         <sc-if value="{{ f.isArea }}" hint-placeholder-val=""><textarea value="{{ f.value }}" onInput="{{ f.onChange }}" placeholder="Free text…" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;min-height:60px;resize:vertical"></textarea></sc-if>
                         <sc-if value="{{ f.isSelect }}" hint-placeholder-val="">
                           <select value="{{ f.value }}" onChange="{{ f.onChange }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;cursor:pointer">
@@ -414,6 +422,49 @@
                         <sc-if value="{{ f.isPill }}" hint-placeholder-val="">
                           <div style="display:flex;gap:8px;flex-wrap:wrap">
                             <sc-for list="{{ f.pills }}" as="op" hint-placeholder-count="2"><button onClick="{{ op.pick }}" style="{{ op.style }}">{{ op.name }}</button></sc-for>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ f.isMulti }}" hint-placeholder-val="">
+                          <div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ f.multiOpts }}" as="op" hint-placeholder-count="3"><button onClick="{{ op.pick }}" style="{{ op.style }}"><span style="{{ op.boxStyle }}">{{ op.mark }}</span>{{ op.name }}</button></sc-for><div style="font-size:11px;color:#8b9aa6">{{ f.multiHint }}</div></div>
+                        </sc-if>
+                        <sc-if value="{{ f.isLikert }}" hint-placeholder-val="">
+                          <div style="display:flex;gap:6px"><sc-for list="{{ f.likertOpts }}" as="op" hint-placeholder-count="5"><button onClick="{{ op.pick }}" style="{{ op.style }}"><span style="font-size:15px;font-weight:700">{{ op.num }}</span><span style="font-size:10.5px;line-height:1.2;text-align:center">{{ op.name }}</span></button></sc-for></div>
+                        </sc-if>
+                        <sc-if value="{{ f.isVas }}" hint-placeholder-val="">
+                          <div style="border:1px solid #cfd8dc;border-radius:10px;padding:10px 14px 8px;background:#fff">
+                            <div style="margin-bottom:4px;min-height:24px"><span style="{{ f.vasValStyle }}">{{ f.vasShown }}</span></div>
+                            <input type="range" min="{{ f.vasMin }}" max="{{ f.vasMax }}" step="{{ f.vasStep }}" value="{{ f.vasVal }}" onChange="{{ f.onChange }}" disabled="{{ f.disabled }}" aria-label="{{ f.label }}" style="{{ f.vasStyle }}">
+                            <div style="display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#647787;margin-top:2px"><span>{{ f.vasLeft }}</span><span style="text-align:right">{{ f.vasRight }}</span></div>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ f.isFile }}" hint-placeholder-val="">
+                          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed #b9c4c9;border-radius:10px;padding:10px 12px;background:#fff">
+                            <sc-if value="{{ f.fileIsImg }}" hint-placeholder-val=""><img src="{{ f.fileData }}" alt="Uploaded image" style="max-height:120px;max-width:220px;border-radius:8px;border:1px solid #e3e8ea;display:block"></sc-if>
+                            <div style="flex:1;min-width:140px"><div style="font-size:12.5px;font-weight:600;word-break:break-all">{{ f.fileName }}</div><div style="font-size:11px;color:#8b9aa6;margin-top:2px">{{ f.fileHint }}</div></div>
+                            <sc-if value="{{ f.canUpload }}" hint-placeholder-val=""><label style="padding:7px 13px;border-radius:8px;border:1px solid #0f766e;background:#e6f4f2;color:#0f766e;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap">⇪ {{ f.fileBtn }}<input type="file" accept="{{ f.fileAccept }}" onChange="{{ f.onFile }}" style="display:none"></label></sc-if>
+                            <sc-if value="{{ f.canRemoveFile }}" hint-placeholder-val=""><button onClick="{{ f.removeFile }}" style="padding:7px 10px;border-radius:8px;border:1px solid #f3d0d0;background:#fff;color:#b91c1c;font-size:12px;font-weight:600;cursor:pointer">Remove</button></sc-if>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ f.isEsign }}" hint-placeholder-val="">
+                          <sc-if value="{{ f.signed }}" hint-placeholder-val=""><div style="display:flex;align-items:center;gap:9px;border:1px solid #ddd6fe;background:#f5f3ff;border-radius:10px;padding:10px 12px;color:#5b21b6;font-size:12.5px;font-weight:600"><span style="font-size:17px">✎</span><span>{{ f.value }}</span></div></sc-if>
+                          <sc-if value="{{ f.unsigned }}" hint-placeholder-val="">
+                            <div style="display:flex;gap:8px;align-items:center;border:1px dashed #c4b5fd;border-radius:10px;padding:9px 10px;background:#fff"><input type="password" value="{{ f.esignPw }}" onInput="{{ f.setEsignPw }}" disabled="{{ f.disabled }}" placeholder="Enter your password to sign" autocomplete="current-password" style="flex:1;border:1px solid #cfd8dc;border-radius:7px;padding:8px 10px;font-size:13px"><button onClick="{{ f.doEsign }}" disabled="{{ f.disabled }}" style="padding:8px 14px;border-radius:7px;border:none;background:#7c3aed;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap">✎ Sign</button></div>
+                            <div style="font-size:11px;color:#8b9aa6;margin-top:4px">Signing records your name, role and the time, and is written to the audit trail.</div>
+                          </sc-if>
+                        </sc-if>
+                        <sc-if value="{{ f.isCoding }}" hint-placeholder-val="">
+                          <input value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" list="edc-meddra" autocomplete="off" placeholder="Reported term, e.g. headache" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff">
+                          <div style="{{ f.codeStyle }}">{{ f.codeText }}</div>
+                        </sc-if>
+                        <sc-if value="{{ f.isRange }}" hint-placeholder-val="">
+                          <div style="display:flex;gap:8px"><input value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" placeholder="Value" class="mono" style="flex:1;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"><select value="{{ f.unitVal }}" onChange="{{ f.onUnit }}" disabled="{{ f.disabled }}" aria-label="Unit" style="width:130px;border:1px solid #cfd8dc;border-radius:8px;padding:9px 8px;font-size:13px;background:#fff;cursor:pointer"><sc-for list="{{ f.unitOpts }}" as="u" hint-placeholder-count="3"><option value="{{ u.v }}">{{ u.n }}</option></sc-for></select></div>
+                        </sc-if>
+                        <sc-if value="{{ f.isGrid }}" hint-placeholder-val="">
+                          <div style="border:1px solid #e3e8ea;border-radius:10px;overflow:hidden;background:#fff">
+                            <div style="{{ f.gridHeadStyle }}"><div>#</div><sc-for list="{{ f.gridCols }}" as="c" hint-placeholder-count="2"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</div></sc-for><div></div></div>
+                            <sc-for list="{{ f.gridRows }}" as="r" hint-placeholder-count="1"><div style="{{ f.gridRowStyle }}"><div class="mono" style="font-size:11.5px;color:#8b9aa6;text-align:center">{{ r.n }}</div><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="2"><input value="{{ c.v }}" onInput="{{ c.set }}" disabled="{{ c.dis }}" placeholder="{{ c.ph }}" style="width:100%;min-width:0;border:1px solid #d5dde1;border-radius:6px;padding:6px 8px;font-size:12.5px;background:#fff"></sc-for><button onClick="{{ r.del }}" disabled="{{ r.dis }}" aria-label="Remove row" style="width:26px;height:26px;border:1px solid #f3d0d0;background:#fff;border-radius:6px;color:#b91c1c;cursor:pointer">×</button></div></sc-for>
+                            <sc-if value="{{ f.gridEmpty }}" hint-placeholder-val=""><div style="padding:10px 12px;font-size:12px;color:#a3b0b8;border-top:1px solid #f0f3f4">No rows yet.</div></sc-if>
+                            <div style="padding:8px 10px;border-top:1px solid #f0f3f4;display:flex;justify-content:space-between;align-items:center"><button onClick="{{ f.gridAdd }}" disabled="{{ f.disabled }}" style="font-size:12px;font-weight:700;color:#0f766e;background:#e6f4f2;border:none;border-radius:7px;padding:6px 11px;cursor:pointer">+ Add row</button><span style="font-size:11px;color:#8b9aa6">{{ f.gridCount }}</span></div>
                           </div>
                         </sc-if>
                         <sc-if value="{{ f.hasMsg }}" hint-placeholder-val="">
@@ -520,10 +571,32 @@
               </sc-if>
             </div>
 
+            <!-- CONTROL SETTINGS (slider / instruction / file) -->
+            <sc-if value="{{ isVasField }}" hint-placeholder-val="">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:11px;font-weight:700;color:#647787;text-transform:uppercase;letter-spacing:.3px">Slider settings</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+                <div><div style="font-size:11px;color:#8b9aa6;margin-bottom:4px">Minimum</div><input value="{{ selectedField.vasMin }}" onInput="{{ setVasMin }}" placeholder="0" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff"></div>
+                <div><div style="font-size:11px;color:#8b9aa6;margin-bottom:4px">Maximum</div><input value="{{ selectedField.vasMax }}" onInput="{{ setVasMax }}" placeholder="100" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff"></div>
+                <div><div style="font-size:11px;color:#8b9aa6;margin-bottom:4px">Step</div><input value="{{ selectedField.vasStep }}" onInput="{{ setVasStep }}" placeholder="1" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div><div style="font-size:11px;color:#8b9aa6;margin-bottom:4px">Left label</div><input value="{{ selectedField.vasLeft }}" onInput="{{ setVasLeft }}" placeholder="e.g. No pain" style="width:100%;border:1px solid #cfd8dc;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff"></div>
+                <div><div style="font-size:11px;color:#8b9aa6;margin-bottom:4px">Right label</div><input value="{{ selectedField.vasRight }}" onInput="{{ setVasRight }}" placeholder="e.g. Worst pain imaginable" style="width:100%;border:1px solid #cfd8dc;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff"></div>
+              </div>
+            </div>
+            </sc-if>
+            <sc-if value="{{ isInstrField }}" hint-placeholder-val="">
+            <div><div style="font-size:11px;color:#8b9aa6;margin-bottom:4px">Instruction text <span style="color:#a3b0b8">(shown to the person entering data, no answer box)</span></div><textarea value="{{ selectedField.instrText }}" onInput="{{ setInstrText }}" placeholder="e.g. Record all medications taken in the 30 days before screening." style="width:100%;border:1px solid #cfd8dc;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff;min-height:80px;resize:vertical"></textarea></div>
+            </sc-if>
+            <sc-if value="{{ isFileField }}" hint-placeholder-val="">
+            <div><div style="font-size:11px;color:#8b9aa6;margin-bottom:4px">Allowed uploads</div><select value="{{ selectedField.fileAccept }}" onChange="{{ setFileAccept }}" style="width:100%;border:1px solid #cfd8dc;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff;cursor:pointer"><option value="image">Images only (JPG, PNG)</option><option value="any">Images, PDF or documents</option></select></div>
+            </sc-if>
+
             <!-- RESPONSE OPTIONS (choice fields) -->
             <sc-if value="{{ isChoiceField }}" hint-placeholder-val="">
             <div>
-              <div style="font-size:11px;color:#8b9aa6;margin-bottom:6px">Response options <span style="color:#a3b0b8">(shown as choices)</span></div>
+              <div style="font-size:11px;color:#8b9aa6;margin-bottom:6px">{{ optsLabel }} <span style="color:#a3b0b8">({{ optsHint }})</span></div>
               <div style="display:flex;flex-direction:column;gap:6px">
                 <sc-for list="{{ sfOptions }}" as="o" hint-placeholder-count="3">
                   <div style="display:flex;gap:6px;align-items:center">
@@ -531,7 +604,7 @@
                     <button onClick="{{ o.remove }}" style="width:28px;height:28px;border:1px solid #e3e8ea;background:#fff;border-radius:7px;color:#8b9aa6;font-size:15px;line-height:1;cursor:pointer">×</button>
                   </div>
                 </sc-for>
-                <button onClick="{{ addOption }}" style="text-align:left;font-size:12px;color:#0f766e;background:transparent;border:1px dashed #b9ded7;border-radius:7px;padding:7px 10px;cursor:pointer">+ Add option</button>
+                <button onClick="{{ addOption }}" style="text-align:left;font-size:12px;color:#0f766e;background:transparent;border:1px dashed #b9ded7;border-radius:7px;padding:7px 10px;cursor:pointer">{{ optsAddLabel }}</button>
               </div>
             </div>
             </sc-if>
@@ -812,6 +885,7 @@
 
             <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;padding:22px 24px">
               <sc-for list="{{ entryRows }}" as="f" hint-placeholder-count="10">
+                <sc-if value="{{ f.isInstr }}" hint-placeholder-val=""><div style="display:flex;gap:9px;align-items:flex-start;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 13px;font-size:13px;line-height:1.5;color:#1e3a8a;margin-bottom:15px"><span style="font-weight:700;flex-shrink:0">ℹ</span><span style="white-space:pre-wrap">{{ f.text }}</span></div></sc-if>
                 <sc-if value="{{ f.isSection }}" hint-placeholder-val="">
                   <div style="font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#0f766e;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #eef2f3">{{ f.label }}</div>
                 </sc-if>
@@ -835,12 +909,12 @@
                     <sc-if value="{{ f.isDependent }}" hint-placeholder-val=""><div class="mono" style="font-size:10.5px;color:#9a3412;margin:-2px 0 6px">{{ f.dependText }}</div></sc-if>
                     <sc-if value="{{ f.isInput }}" hint-placeholder-val="{{ true }}">
                       <div style="position:relative;display:flex;align-items:center">
-                        <input value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" maxlength="{{ f.maxLength }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 44px 9px 11px;font-size:13px;background:#fff">
+                        <input type="{{ f.inputType }}" value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" maxlength="{{ f.maxLength }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 44px 9px 11px;font-size:13px;background:#fff">
                         <sc-if value="{{ f.hasUnit }}" hint-placeholder-val=""><span class="mono" style="position:absolute;right:12px;font-size:12px;color:#8b9aa6">{{ f.unit }}</span></sc-if>
                       </div>
                     </sc-if>
                     <sc-if value="{{ f.isDate }}" hint-placeholder-val="">
-                      <input type="date" value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:8px 11px;font-size:13px;background:#fff">
+                      <input type="{{ f.dateType }}" value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:8px 11px;font-size:13px;background:#fff">
                     </sc-if>
                     <sc-if value="{{ f.isArea }}" hint-placeholder-val="">
                       <textarea value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" maxlength="{{ f.maxLength }}" placeholder="Free text…" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;min-height:64px;resize:vertical"></textarea>
@@ -853,6 +927,49 @@
                     <sc-if value="{{ f.isPill }}" hint-placeholder-val="">
                       <div style="display:flex;gap:8px;flex-wrap:wrap">
                         <sc-for list="{{ f.pills }}" as="op" hint-placeholder-count="2"><button onClick="{{ op.pick }}" style="{{ op.style }}">{{ op.name }}</button></sc-for>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ f.isMulti }}" hint-placeholder-val="">
+                      <div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ f.multiOpts }}" as="op" hint-placeholder-count="3"><button onClick="{{ op.pick }}" style="{{ op.style }}"><span style="{{ op.boxStyle }}">{{ op.mark }}</span>{{ op.name }}</button></sc-for><div style="font-size:11px;color:#8b9aa6">{{ f.multiHint }}</div></div>
+                    </sc-if>
+                    <sc-if value="{{ f.isLikert }}" hint-placeholder-val="">
+                      <div style="display:flex;gap:6px"><sc-for list="{{ f.likertOpts }}" as="op" hint-placeholder-count="5"><button onClick="{{ op.pick }}" style="{{ op.style }}"><span style="font-size:15px;font-weight:700">{{ op.num }}</span><span style="font-size:10.5px;line-height:1.2;text-align:center">{{ op.name }}</span></button></sc-for></div>
+                    </sc-if>
+                    <sc-if value="{{ f.isVas }}" hint-placeholder-val="">
+                      <div style="border:1px solid #cfd8dc;border-radius:10px;padding:10px 14px 8px;background:#fff">
+                        <div style="margin-bottom:4px;min-height:24px"><span style="{{ f.vasValStyle }}">{{ f.vasShown }}</span></div>
+                        <input type="range" min="{{ f.vasMin }}" max="{{ f.vasMax }}" step="{{ f.vasStep }}" value="{{ f.vasVal }}" onChange="{{ f.onChange }}" disabled="{{ f.disabled }}" aria-label="{{ f.label }}" style="{{ f.vasStyle }}">
+                        <div style="display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#647787;margin-top:2px"><span>{{ f.vasLeft }}</span><span style="text-align:right">{{ f.vasRight }}</span></div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ f.isFile }}" hint-placeholder-val="">
+                      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed #b9c4c9;border-radius:10px;padding:10px 12px;background:#fff">
+                        <sc-if value="{{ f.fileIsImg }}" hint-placeholder-val=""><img src="{{ f.fileData }}" alt="Uploaded image" style="max-height:120px;max-width:220px;border-radius:8px;border:1px solid #e3e8ea;display:block"></sc-if>
+                        <div style="flex:1;min-width:140px"><div style="font-size:12.5px;font-weight:600;word-break:break-all">{{ f.fileName }}</div><div style="font-size:11px;color:#8b9aa6;margin-top:2px">{{ f.fileHint }}</div></div>
+                        <sc-if value="{{ f.canUpload }}" hint-placeholder-val=""><label style="padding:7px 13px;border-radius:8px;border:1px solid #0f766e;background:#e6f4f2;color:#0f766e;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap">⇪ {{ f.fileBtn }}<input type="file" accept="{{ f.fileAccept }}" onChange="{{ f.onFile }}" style="display:none"></label></sc-if>
+                        <sc-if value="{{ f.canRemoveFile }}" hint-placeholder-val=""><button onClick="{{ f.removeFile }}" style="padding:7px 10px;border-radius:8px;border:1px solid #f3d0d0;background:#fff;color:#b91c1c;font-size:12px;font-weight:600;cursor:pointer">Remove</button></sc-if>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ f.isEsign }}" hint-placeholder-val="">
+                      <sc-if value="{{ f.signed }}" hint-placeholder-val=""><div style="display:flex;align-items:center;gap:9px;border:1px solid #ddd6fe;background:#f5f3ff;border-radius:10px;padding:10px 12px;color:#5b21b6;font-size:12.5px;font-weight:600"><span style="font-size:17px">✎</span><span>{{ f.value }}</span></div></sc-if>
+                      <sc-if value="{{ f.unsigned }}" hint-placeholder-val="">
+                        <div style="display:flex;gap:8px;align-items:center;border:1px dashed #c4b5fd;border-radius:10px;padding:9px 10px;background:#fff"><input type="password" value="{{ f.esignPw }}" onInput="{{ f.setEsignPw }}" disabled="{{ f.disabled }}" placeholder="Enter your password to sign" autocomplete="current-password" style="flex:1;border:1px solid #cfd8dc;border-radius:7px;padding:8px 10px;font-size:13px"><button onClick="{{ f.doEsign }}" disabled="{{ f.disabled }}" style="padding:8px 14px;border-radius:7px;border:none;background:#7c3aed;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap">✎ Sign</button></div>
+                        <div style="font-size:11px;color:#8b9aa6;margin-top:4px">Signing records your name, role and the time, and is written to the audit trail.</div>
+                      </sc-if>
+                    </sc-if>
+                    <sc-if value="{{ f.isCoding }}" hint-placeholder-val="">
+                      <input value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" list="edc-meddra" autocomplete="off" placeholder="Reported term, e.g. headache" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff">
+                      <div style="{{ f.codeStyle }}">{{ f.codeText }}</div>
+                    </sc-if>
+                    <sc-if value="{{ f.isRange }}" hint-placeholder-val="">
+                      <div style="display:flex;gap:8px"><input value="{{ f.value }}" onInput="{{ f.onChange }}" disabled="{{ f.disabled }}" placeholder="Value" class="mono" style="flex:1;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"><select value="{{ f.unitVal }}" onChange="{{ f.onUnit }}" disabled="{{ f.disabled }}" aria-label="Unit" style="width:130px;border:1px solid #cfd8dc;border-radius:8px;padding:9px 8px;font-size:13px;background:#fff;cursor:pointer"><sc-for list="{{ f.unitOpts }}" as="u" hint-placeholder-count="3"><option value="{{ u.v }}">{{ u.n }}</option></sc-for></select></div>
+                    </sc-if>
+                    <sc-if value="{{ f.isGrid }}" hint-placeholder-val="">
+                      <div style="border:1px solid #e3e8ea;border-radius:10px;overflow:hidden;background:#fff">
+                        <div style="{{ f.gridHeadStyle }}"><div>#</div><sc-for list="{{ f.gridCols }}" as="c" hint-placeholder-count="2"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</div></sc-for><div></div></div>
+                        <sc-for list="{{ f.gridRows }}" as="r" hint-placeholder-count="1"><div style="{{ f.gridRowStyle }}"><div class="mono" style="font-size:11.5px;color:#8b9aa6;text-align:center">{{ r.n }}</div><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="2"><input value="{{ c.v }}" onInput="{{ c.set }}" disabled="{{ c.dis }}" placeholder="{{ c.ph }}" style="width:100%;min-width:0;border:1px solid #d5dde1;border-radius:6px;padding:6px 8px;font-size:12.5px;background:#fff"></sc-for><button onClick="{{ r.del }}" disabled="{{ r.dis }}" aria-label="Remove row" style="width:26px;height:26px;border:1px solid #f3d0d0;background:#fff;border-radius:6px;color:#b91c1c;cursor:pointer">×</button></div></sc-for>
+                        <sc-if value="{{ f.gridEmpty }}" hint-placeholder-val=""><div style="padding:10px 12px;font-size:12px;color:#a3b0b8;border-top:1px solid #f0f3f4">No rows yet.</div></sc-if>
+                        <div style="padding:8px 10px;border-top:1px solid #f0f3f4;display:flex;justify-content:space-between;align-items:center"><button onClick="{{ f.gridAdd }}" disabled="{{ f.disabled }}" style="font-size:12px;font-weight:700;color:#0f766e;background:#e6f4f2;border:none;border-radius:7px;padding:6px 11px;cursor:pointer">+ Add row</button><span style="font-size:11px;color:#8b9aa6">{{ f.gridCount }}</span></div>
                       </div>
                     </sc-if>
                     <sc-if value="{{ f.hasQuery }}" hint-placeholder-val="">
@@ -2150,6 +2267,8 @@
   </div>
   </sc-if>
 
+  <datalist id="edc-meddra"><sc-for list="{{ meddraTerms }}" as="t" hint-placeholder-count="0"><option value="{{ t }}"></option></sc-for></datalist>
+
   <!-- ===== TOAST ===== -->
   <sc-if value="{{ hasToast }}" hint-placeholder-val="">
     <div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:130;background:#0e1a1f;color:#fff;font-size:13px;font-weight:500;padding:11px 18px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:90vw">{{ toast }}</div>
@@ -2516,7 +2635,8 @@ class Component extends DCLogic {
   addField(type){
     const id=this._uid('n');
     const dt=(type==='number'||type==='decimal'||type==='calc')?'Numeric':(type==='yesno'?'Boolean':(type==='date'?'Date':(type==='dropdown'||type==='radio'||type==='multi'||type==='checkbox')?'Coded':'Alphanumeric'));
-    const nf={id,type,label:this.TYPES[type].name+' field',varName:'NEW_'+id.slice(1).toUpperCase(),required:false,dataType:dt,validation:'',visibleTo:['CRC','Principal Investigator','Data Manager'],checks:[]};
+    const nf={id,type,label:this.TYPES[type].name+' field',varName:'NEW_'+id.slice(1).toUpperCase(),required:false,dataType:(type==='vas'||type==='range')?'Numeric':dt,validation:'',visibleTo:['CRC','Principal Investigator','Data Manager'],checks:[]};
+    Object.assign(nf,({vas:{label:'Pain score (VAS)',vasMin:'0',vasMax:'100',vasStep:'1',vasLeft:'No pain',vasRight:'Worst pain imaginable'},instr:{label:'Instruction',instrText:'Write the instruction for site staff here.',required:false},file:{label:'Upload image',fileAccept:'image'},likert:{options:['Strongly disagree','Disagree','Neutral','Agree','Strongly agree']},grid:{label:'Medication list',options:['Medication','Dose','Start date']},range:{label:'Lab value',options:['mg/dL','mmol/L']},esign:{label:'Investigator signature'},coding:{label:'Adverse event term (MedDRA)'},multi:{options:['Option A','Option B','Option C']},checkbox:{options:['Option A','Option B','Option C']},radio:{options:['Option A','Option B']},dropdown:{options:['Option A','Option B','Option C']}})[type]||{});
     this._setFF([...this._ff(),nf]); this.setState({selectedFieldId:id});
   }
   selectField(id){ return ()=>this.setState({selectedFieldId:id}); }
@@ -2596,9 +2716,6 @@ class Component extends DCLogic {
   addFormRule=()=>{ const fid=this.state.selectedFormId; const m=this._fmeta(fid); this._setFmeta(fid,{...m,dynamic:[...(m.dynamic||[]),{srcVar:'',op:'>',val:'',target:'',action:'show'}]}); };
   setFormRule(i,k){ return (e)=>{ const fid=this.state.selectedFormId; const m=this._fmeta(fid); const d=(m.dynamic||[]).map((r,j)=>j===i?{...r,[k]:e.target.value}:r); this._setFmeta(fid,{...m,dynamic:d}); }; }
   removeFormRule(i){ return ()=>{ const fid=this.state.selectedFormId; const m=this._fmeta(fid); const d=[...(m.dynamic||[])]; d.splice(i,1); this._setFmeta(fid,{...m,dynamic:d}); }; }
-  onFormDragStart(vid,fid){ return (e)=>{ this._dragForm={vid,fid}; try{e.dataTransfer.effectAllowed='move';}catch(_){} }; }
-  onFormDragOver(){ return (e)=>{ e.preventDefault(); try{e.dataTransfer.dropEffect='move';}catch(_){} }; }
-  onFormDrop(vid,fid){ return (e)=>{ e.preventDefault(); const d=this._dragForm; if(!d||d.vid!==vid) { this._dragForm=null; return; } const list=this._struct().map(v=>{ if(v.id!==vid) return v; const forms=[...v.forms]; const from=forms.findIndex(f=>f.id===d.fid); const to=forms.findIndex(f=>f.id===fid); if(from<0||to<0) return v; const [m]=forms.splice(from,1); forms.splice(to,0,m); return {...v,forms}; }); this._dragForm=null; this._setStruct(list); }; }
 
   // ---- C3: users + study features ----
   openAddUser=()=>this.setState({showAddUser:true,newUser:{first:'',last:'',email:'',role:'CRC',sites:'',siteList:[],allSites:true,envs:['live']}});
@@ -2676,7 +2793,7 @@ class Component extends DCLogic {
   addVisit=()=>{ const id=this._uid('v'); this._setStruct([...this._struct(),{id,name:'New Visit',forms:[]}]); };
   addForm(vid){ return ()=>{ if(!this._canDesign()) return; const fid=this._uid('fm'); const list=this._struct().map(v=>v.id===vid?{...v,forms:[...v.forms,{id:fid,name:'New Form'}]}:v); this.setState({structure:{...this.state.structure,[this.state.currentStudyId]:list},formFields:{...this.state.formFields,[fid]:[]},selectedVisitId:vid,selectedFormId:fid,selectedFieldId:undefined,builderMode:'design'}); }; }
   copyVisit(vid){ return ()=>{ if(!this._canDesign()) return; const list=this._struct(); const v=list.find(x=>x.id===vid); const nv={id:this._uid('v'),name:v.name+' (copy)',forms:[]}; const ff={...this.state.formFields}; v.forms.forEach(fm=>{ const nfid=this._uid('fm'); nv.forms.push({id:nfid,name:fm.name}); ff[nfid]=(this.state.formFields[fm.id]||[]).map(fl=>({...fl,id:this._uid('f'),checks:[...(fl.checks||[])],visibleTo:[...(fl.visibleTo||[])]})); }); const i=list.findIndex(x=>x.id===vid); const nl=[...list]; nl.splice(i+1,0,nv); this.setState({structure:{...this.state.structure,[this.state.currentStudyId]:nl},formFields:ff}); }; }
-  copyForm(vid,fid){ return ()=>{ if(!this._canDesign()) return; const list=this._struct(); const fm=list.find(x=>x.id===vid).forms.find(x=>x.id===fid); const nfid=this._uid('fm'); const nl=list.map(x=>{ if(x.id!==vid) return x; const fi=x.forms.findIndex(y=>y.id===fid); const nf=[...x.forms]; nf.splice(fi+1,0,{id:nfid,name:fm.name+' (copy)'}); return {...x,forms:nf}; }); const ff={...this.state.formFields,[nfid]:(this.state.formFields[fid]||[]).map(fl=>({...fl,id:this._uid('f'),checks:[...(fl.checks||[])],visibleTo:[...(fl.visibleTo||[])]}))}; this.setState({structure:{...this.state.structure,[this.state.currentStudyId]:nl},formFields:ff,selectedVisitId:vid,selectedFormId:nfid}); }; }
+  copyForm(vid,fid){ return ()=>this._copyForm(vid,fid,vid,null); }
 
   onStudyChange=(e)=>{ const id=e.target.value; const st=(this.state.structure[id]||[]); const v=st[0]; const f=v&&v.forms[0]; const sl=this.state.subjects[id+(this.state.environment==='live'?'':'@'+this.state.environment)]||[]; this.setState({entryFormId:null,entryDraft:null,currentSiteId:'All',currentSubjectId:sl[0]?sl[0].id:'',selectedQueryId:null,currentStudyId:id,selectedVisitId:v?v.id:undefined,selectedFormId:f?f.id:undefined,selectedFieldId:f?((this.state.formFields[f.id]||[]).find(x=>x.type!=='section')||{}).id:undefined,builderMode:'design'}); };
   openNewStudy=()=>this.setState({showNewStudy:true});
@@ -2724,7 +2841,7 @@ class Component extends DCLogic {
   // =====================================================================
   // TEST MODE — persistence, login, simulated email, real data capture
   // =====================================================================
-  PERSIST=['studies','structure','formFields','formMeta','studyEnv','studyFeatures','subjects','queries','audit','users','fieldStatus','crfData','outbox','qSeq','currentUser','currentRole','currentStudyId','currentSubjectId','currentSiteId','entryFormId','environment','timeZone','route','seedPatches','designs','siteRegistry','orgs','currentOrgId','tickets','tSeq'];
+  PERSIST=['studies','structure','formFields','formMeta','studyEnv','studyFeatures','subjects','queries','audit','users','fieldStatus','crfData','outbox','qSeq','currentUser','currentRole','currentStudyId','currentSubjectId','currentSiteId','entryFormId','environment','timeZone','route','seedPatches','designs','siteRegistry','orgs','currentOrgId','tickets','tSeq','files'];
   STORE_KEY='edcentra-testmode-v1';
   componentDidMount(){
     this._seedD=this._seedDesigns(this.state);
@@ -2937,7 +3054,7 @@ class Component extends DCLogic {
     if(!ctx.cur){ this._toast('This study has no forms yet. Build them in the Study Builder.'); return; }
     if(!this._canEditData()){ this._toast('Your role cannot enter or edit data.'); return; }
     const sub=ctx.sub, fid=ctx.cur.id, key=this._ck(sub.id,fid), formName=ctx.cur.name;
-    const flds=this._fieldsOf(fid).filter(f=>f.type!=='section'&&f.varName);
+    const flds=this._fieldsOf(fid).filter(f=>f.type!=='section'&&f.type!=='instr'&&f.varName);
     if(this._formFlag(key,flds,'locked')||this._formFlag(key,flds,'frozen')){ this._toast('This form is frozen or locked. Ask the Data Manager to unfreeze/unlock it.'); return; }
     const rec=S.crfData[key]||null; const saved=(rec||{}).values||{};
     const draft=(S.entryDraft&&S.entryDraft.key===key)?S.entryDraft.values:{};
@@ -2946,12 +3063,13 @@ class Component extends DCLogic {
     const byVar=this._varMap(); const allV={...this._savedVals(sub.id),...vals};
     const hidden=new Set(flds.filter(f=>!this._fieldShown(f,allV,byVar)).map(f=>f.id));
     flds.forEach(f=>{ if(hidden.has(f.id)&&gv(vals,f.varName)!=='') vals[f.varName]=''; });
-    const changed=flds.filter(f=>gv(vals,f.varName)!==gv(saved,f.varName));
-    const modified=changed.filter(f=>gv(saved,f.varName)!==''&&!hidden.has(f.id));
+    const gvf=(o,f)=>gv(o,f.varName)+(f.type==='range'&&gv(o,f.varName+'_UNIT')?' '+gv(o,f.varName+'_UNIT'):'');
+    const changed=flds.filter(f=>gvf(vals,f)!==gvf(saved,f));
+    const modified=changed.filter(f=>gvf(saved,f)!==''&&!hidden.has(f.id));
     if(rec&&!changed.length){ this._toast('No changes to save.'); return; }
     if(modified.length&&!String(S.entryReason||'').trim()){ this.setState({entryMsg:'Reason for change is required: you are changing '+modified.length+' previously saved value'+(modified.length>1?'s':'')+'.'}); return; }
     const n=this._now(); const me=this._me(); const who=me?this._short(me.name):'—';
-    const logs=changed.map(f=>{ const was=gv(saved,f.varName); if(hidden.has(f.id)) return {action:'Data cleared',target:sub.id+' / '+formName,field:f.varName,oldVal:was||'—',newVal:'—',reason:'Field no longer applicable (display rule)'}; return {action:was===''?'Data entered':'Data modified',target:sub.id+' / '+formName,field:f.varName,oldVal:was||'—',newVal:gv(vals,f.varName)||'—',reason:was===''?'Initial entry':String(S.entryReason).trim()}; });
+    const logs=changed.map(f=>{ const was=gvf(saved,f); if(hidden.has(f.id)) return {action:'Data cleared',target:sub.id+' / '+formName,field:f.varName,oldVal:was||'—',newVal:'—',reason:'Field no longer applicable (display rule)'}; return {action:was===''?'Data entered':'Data modified',target:sub.id+' / '+formName,field:f.varName,oldVal:was||'—',newVal:gvf(vals,f)||'—',reason:was===''?'Initial entry':String(S.entryReason).trim()}; });
     const fs={...(S.fieldStatus[key]||{})};
     flds.forEach(f=>{ const cur=fs[f.id]||{entered:false,sdv:false,dm:false,frozen:false,locked:false}; const ch=changed.includes(f); fs[f.id]={...cur,entered:gv(vals,f.varName)!=='',sdv:ch?false:!!cur.sdv,dm:ch?false:!!cur.dm,na:hidden.has(f.id)}; });
     const r=this._runChecks(sub.id,sub.site,fid,formName,flds,vals,S.queries,S.qSeq||9,hidden);
@@ -2968,7 +3086,7 @@ class Component extends DCLogic {
     const ok=k==='frozen'?this.has('Freeze data'):this.has('Lock / unlock'); if(!ok) return;
     const ctx=this._entryCtx(); if(!ctx.sub||!ctx.cur) return; const key=this._ck(ctx.sub.id,ctx.cur.id);
     if(!this.state.crfData[key]){ this._toast('Save the form before freezing or locking it.'); return; }
-    const flds=this._fieldsOf(ctx.cur.id).filter(f=>f.type!=='section'&&f.varName); const all=this._formFlag(key,flds,k);
+    const flds=this._fieldsOf(ctx.cur.id).filter(f=>f.type!=='section'&&f.type!=='instr'&&f.varName); const all=this._formFlag(key,flds,k);
     const fs={...(this.state.fieldStatus[key]||{})};
     flds.forEach(f=>{ const cur=fs[f.id]||{entered:false,sdv:false,dm:false,frozen:false,locked:false}; const nx={...cur,[k]:!all}; if(k==='locked'&&!all) nx.frozen=true; fs[f.id]=nx; });
     this.setState({fieldStatus:{...this.state.fieldStatus,[key]:fs},entryDraft:null});
@@ -3053,7 +3171,7 @@ class Component extends DCLogic {
     if(key==='users') return {title:'User access report',cols:['Name','Email','Username','Role','Sites','Environments','Status','Last login','MFA'],rows:this._orgUsers().map(u=>[u.name,u.email,u.username||'',u.role,u.sites,this._envsOf(u).map(e=>this.ENV_NAME[e]).join(', '),u.status,u.last,u.mfa?'On':'Off'])};
     if(key==='audit'){ const rows=S.audit.filter(a=>(a.org||'org-acme')===this._curOrgId()).filter(a=>a.study==='*'||((!a.study||a.study===sid)&&((a.env||'live')===S.environment||a.env==='*'))).map(a=>[a.ts,a.user,a.role,a.action,a.target,a.field,a.oldVal,a.newVal,a.reason,a.signed?'Yes':'No']); return {title:'Audit trail',cols:['Timestamp','User','Role','Action','Target','Field','Old value','New value','Reason for change','E-signature'],rows}; }
     // raw (long format)
-    const rows=[]; subs.forEach(s=>forms.forEach(fm=>{ const r=rec(s.id,fm.id); if(!r) return; this._fieldsOf(fm.id).filter(f=>f.type!=='section'&&f.varName).forEach(f=>{ rows.push([sid,s.id,s.site,fm.visit,fm.name,f.varName,f.label,(r.values||{})[f.varName]??'',f.unit||'',r.savedBy,r.savedAt]); }); }));
+    const rows=[]; subs.forEach(s=>forms.forEach(fm=>{ const r=rec(s.id,fm.id); if(!r) return; this._fieldsOf(fm.id).filter(f=>f.type!=='section'&&f.type!=='instr'&&f.varName).forEach(f=>{ rows.push([sid,s.id,s.site,fm.visit,fm.name,f.varName,f.label,(r.values||{})[f.varName]??'',f.unit||'',r.savedBy,r.savedAt]); }); }));
     return {title:'Raw data extract',cols:['STUDYID','SUBJID','SITE','VISIT','FORM','VARNAME','LABEL','VALUE','UNIT','SAVED_BY','SAVED_AT'],rows};
   }
   setReportView(k){ return ()=>this.setState({reportView:k}); }
@@ -3473,6 +3591,80 @@ class Component extends DCLogic {
   pickLogoFit(v){ return ()=>this.setState({orgModal:{...this.state.orgModal,logoFit:v}},()=>this._renderLogo()); }
   removeOrgLogo=()=>this.setState({orgModal:{...this.state.orgModal,logoSrc:'',logoImg:'',logoWide:false,logoErr:''}});
 
+  // ===== v11: copy / move forms across visits =====
+  openCopyForm(vid,fid){ return (e)=>{ if(e&&e.stopPropagation) e.stopPropagation(); const c=this.state.copyMenu; this.setState({copyMenu:c&&c.fid===fid?null:{vid,fid}}); }; }
+  closeCopyMenu=()=>this.setState({copyMenu:null});
+  copyFormTo(vid,fid,toVid){ return (e)=>{ if(e&&e.stopPropagation) e.stopPropagation(); this.setState({copyMenu:null}); this._copyForm(vid,fid,toVid,null); }; }
+  _copyForm(vid,fid,toVid,beforeFid){
+    if(!this._canDesign()) return; const list=this._struct(); const src=list.find(x=>x.id===vid); const fm=src&&src.forms.find(x=>x.id===fid); if(!fm) return;
+    const nfid=this._uid('fm'); const same=toVid===vid; const name=fm.name+(same?' (copy)':'');
+    const nl=list.map(x=>{ if(x.id!==toVid) return x; const nf=[...x.forms]; let at=beforeFid?nf.findIndex(y=>y.id===beforeFid):(same?nf.findIndex(y=>y.id===fid)+1:nf.length); if(at<0) at=nf.length; nf.splice(at,0,{id:nfid,name}); return {...x,forms:nf}; });
+    const ff={...this.state.formFields,[nfid]:(this.state.formFields[fid]||[]).map(fl=>({...JSON.parse(JSON.stringify(fl)),id:this._uid('f')}))};
+    const fmeta=this.state.formMeta[fid]?{...this.state.formMeta,[nfid]:JSON.parse(JSON.stringify(this.state.formMeta[fid]))}:this.state.formMeta;
+    this.setState({structure:{...this.state.structure,[this.state.currentStudyId]:nl},formFields:ff,formMeta:fmeta,selectedVisitId:toVid,selectedFormId:nfid,selectedFieldId:((ff[nfid]||[]).find(x=>x.type!=='section')||{}).id});
+    this._bumpBuild(); const tv=list.find(x=>x.id===toVid); this._toast('Copied "'+fm.name+'" to '+(tv?tv.name:'the visit')+'.');
+  }
+  _moveForm(d,toVid,beforeFid,copy){
+    if(copy){ this._copyForm(d.vid,d.fid,toVid,beforeFid); return; }
+    if(d.fid===beforeFid) return; const list=this._struct(); const src=list.find(v=>v.id===d.vid); const m=src&&src.forms.find(f=>f.id===d.fid); if(!m) return;
+    let nl;
+    if(d.vid===toVid){ nl=list.map(v=>{ if(v.id!==toVid) return v; const forms=[...v.forms]; const from=forms.findIndex(f=>f.id===d.fid); let to=beforeFid?forms.findIndex(f=>f.id===beforeFid):forms.length-1; if(from<0||to<0) return v; forms.splice(from,1); forms.splice(to,0,m); return {...v,forms}; }); }
+    else { nl=list.map(v=>v.id===d.vid?{...v,forms:v.forms.filter(f=>f.id!==d.fid)}:v).map(v=>{ if(v.id!==toVid) return v; const forms=[...v.forms]; let at=beforeFid?forms.findIndex(f=>f.id===beforeFid):forms.length; if(at<0) at=forms.length; forms.splice(at,0,m); return {...v,forms}; }); }
+    this._setStruct(nl);
+    if(d.vid!==toVid){ if(this.state.selectedFormId===d.fid) this.setState({selectedVisitId:toVid}); const tv=list.find(v=>v.id===toVid); this._toast('Moved "'+m.name+'" to '+(tv?tv.name:'the visit')+'. Hold Ctrl while dropping to copy instead.'); }
+  }
+  onFormDragStart(vid,fid){ return (e)=>{ this._dragForm={vid,fid}; this.setState({dragFormId:fid}); try{ e.dataTransfer.effectAllowed='copyMove'; e.dataTransfer.setData('text/plain',fid); }catch(_){} }; }
+  onFormDragOver(){ return (e)=>{ if(!this._dragForm) return; e.preventDefault(); try{ e.dataTransfer.dropEffect=(e.ctrlKey||e.altKey||e.metaKey)?'copy':'move'; }catch(_){} }; }
+  onFormDragEnd=()=>{ this._dragForm=null; if(this.state.dragFormId) this.setState({dragFormId:null}); };
+  onFormDrop(vid,fid){ return (e)=>{ e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); const d=this._dragForm; this._dragForm=null; this.setState({dragFormId:null}); if(!d) return; this._moveForm(d,vid,fid,!!(e.ctrlKey||e.altKey||e.metaKey)); }; }
+  onVisitDrop(vid){ return (e)=>{ e.preventDefault(); const d=this._dragForm; this._dragForm=null; this.setState({dragFormId:null}); if(!d) return; this._moveForm(d,vid,null,!!(e.ctrlKey||e.altKey||e.metaKey)); }; }
+
+  // ===== v11: field controls for every data control type =====
+  setSfProp(k){ return (e)=>this._setSF({[k]:e.target.value}); }
+  MEDDRA=[['Headache','Nervous system disorders'],['Dizziness','Nervous system disorders'],['Somnolence','Nervous system disorders'],['Neuropathy peripheral','Nervous system disorders'],['Nausea','Gastrointestinal disorders'],['Vomiting','Gastrointestinal disorders'],['Diarrhoea','Gastrointestinal disorders'],['Constipation','Gastrointestinal disorders'],['Abdominal pain','Gastrointestinal disorders'],['Stomatitis','Gastrointestinal disorders'],['Fatigue','General disorders and administration site conditions'],['Pyrexia','General disorders and administration site conditions'],['Oedema peripheral','General disorders and administration site conditions'],['Asthenia','General disorders and administration site conditions'],['Injection site reaction','General disorders and administration site conditions'],['Rash','Skin and subcutaneous tissue disorders'],['Pruritus','Skin and subcutaneous tissue disorders'],['Alopecia','Skin and subcutaneous tissue disorders'],['Dermatitis','Skin and subcutaneous tissue disorders'],['Cough','Respiratory, thoracic and mediastinal disorders'],['Dyspnoea','Respiratory, thoracic and mediastinal disorders'],['Pneumonitis','Respiratory, thoracic and mediastinal disorders'],['Hypertension','Vascular disorders'],['Hypotension','Vascular disorders'],['Deep vein thrombosis','Vascular disorders'],['Palpitations','Cardiac disorders'],['Atrial fibrillation','Cardiac disorders'],['Myocardial infarction','Cardiac disorders'],['Anaemia','Blood and lymphatic system disorders'],['Neutropenia','Blood and lymphatic system disorders'],['Thrombocytopenia','Blood and lymphatic system disorders'],['Decreased appetite','Metabolism and nutrition disorders'],['Hyperglycaemia','Metabolism and nutrition disorders'],['Hypokalaemia','Metabolism and nutrition disorders'],['Arthralgia','Musculoskeletal and connective tissue disorders'],['Back pain','Musculoskeletal and connective tissue disorders'],['Myalgia','Musculoskeletal and connective tissue disorders'],['Insomnia','Psychiatric disorders'],['Anxiety','Psychiatric disorders'],['Depression','Psychiatric disorders'],['Urinary tract infection','Infections and infestations'],['Nasopharyngitis','Infections and infestations'],['Pneumonia','Infections and infestations'],['COVID-19','Infections and infestations'],['Alanine aminotransferase increased','Investigations'],['Aspartate aminotransferase increased','Investigations'],['Blood creatinine increased','Investigations'],['Weight decreased','Investigations'],['Vision blurred','Eye disorders'],['Hypothyroidism','Endocrine disorders']];
+  _parseOptsS(s){ return String(s||'').split(/[·\/]/).map(x=>x.trim()).filter(Boolean); }
+  _ctlProps(f,cv,setv,ro,gv,setVar,where){
+    const t=f.type; const noop=()=>{}; cv=cv==null?'':String(cv);
+    const opts=(t==='yesno'?['Yes','No']:((f.options&&f.options.length)?f.options.filter(x=>String(x).trim()):this._parseOptsS(f.validation)));
+    const P={isInput:['text','number','decimal','time','calc'].includes(t),isDate:t==='date'||t==='datetime',isArea:t==='longtext',isSelect:t==='dropdown',isPill:t==='yesno'||t==='radio',
+      isMulti:t==='multi'||t==='checkbox',isLikert:t==='likert',isVas:t==='vas',isFile:t==='file',isEsign:t==='esign',isCoding:t==='coding',isRange:t==='range',isGrid:t==='grid',
+      inputType:t==='time'?'time':'text',dateType:t==='datetime'?'datetime-local':'date',disabled:!!ro};
+    const btn=(on)=>`display:flex;align-items:center;gap:9px;text-align:left;border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit;cursor:${ro?'not-allowed':'pointer'};${on?'border:1px solid #0f766e;background:#e6f4f2;color:#0f766e;font-weight:600':'border:1px solid #cfd8dc;color:#475569;background:#fff'}`;
+    if(P.isMulti){ const sel=cv.split(';').map(x=>x.trim()).filter(Boolean); const list=opts.length?opts:['Option 1','Option 2','Option 3'];
+      P.multiOpts=list.map(op=>{ const on=sel.includes(op); return {name:op,mark:on?'✓':'',pick:ro?noop:(()=>{ const nx=on?sel.filter(x=>x!==op):list.filter(x=>x===op||sel.includes(x)); setv(nx.join('; ')); }),style:btn(on),
+        boxStyle:`width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;border-radius:${t==='checkbox'?'4px':'50%'};${on?'background:#0f766e;color:#fff;border:1px solid #0f766e':'background:#fff;border:1.5px solid #94a3b8;color:transparent'}`}; });
+      P.multiHint=(t==='multi'?'Select all that apply':'Tick all that apply')+(sel.length?(' · '+sel.length+' selected'):''); }
+    if(P.isLikert){ const list=opts.length?opts:['Strongly disagree','Disagree','Neutral','Agree','Strongly agree'];
+      P.likertOpts=list.map((op,i)=>{ const on=cv===op; return {num:String(i+1),name:op,pick:ro?noop:(()=>setv(op)),style:`flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:8px;padding:8px 4px;font-family:inherit;cursor:${ro?'not-allowed':'pointer'};${on?'border:1px solid #0f766e;background:#0f766e;color:#fff':'border:1px solid #cfd8dc;background:#fff;color:#475569'}`}; }); }
+    if(P.isVas){ const mn=isFinite(parseFloat(f.vasMin))?parseFloat(f.vasMin):0, mx=isFinite(parseFloat(f.vasMax))?parseFloat(f.vasMax):100, st=isFinite(parseFloat(f.vasStep))&&parseFloat(f.vasStep)>0?parseFloat(f.vasStep):1;
+      const has=cv!==''&&isFinite(parseFloat(cv)); P.vasMin=String(mn); P.vasMax=String(mx); P.vasStep=String(st); P.vasVal=has?cv:String(Math.round((mn+mx)/2));
+      P.vasShown=has?(cv+' / '+mx):'Not answered: drag or click the slider'; P.vasLeft=(f.vasLeft||String(mn)); P.vasRight=(f.vasRight||String(mx));
+      P.vasValStyle=has?'font-size:20px;font-weight:700;color:#0f766e;font-family:ui-monospace,Menlo,monospace':'font-size:12px;font-weight:600;color:#a3b0b8';
+      P.vasStyle=`width:100%;accent-color:#0f766e;cursor:${ro?'not-allowed':'pointer'};opacity:${has?1:.45}`; }
+    if(P.isFile){ const m=/\[#(\w+)\]$/.exec(cv); const data=m?((this.state.files||{})[m[1]]||''):''; P.hasFile=!!cv; P.fileName=cv?cv.replace(/\s*\[#\w+\]$/,''):'No file uploaded yet';
+      P.fileData=data; P.fileIsImg=/^data:image\//.test(data); P.fileAccept=f.fileAccept==='any'?'image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt':'image/*';
+      P.fileHint=f.fileAccept==='any'?'Image, PDF or document · up to 2 MB (images are resized to fit)':'JPG or PNG image · resized to fit automatically'; P.canUpload=!ro; P.fileBtn=cv?'Replace':'Upload';
+      P.canRemoveFile=!ro&&!!cv; P.removeFile=()=>setv('');
+      P.onFile=ro?noop:((e)=>{ const fl=e.target.files&&e.target.files[0]; try{ e.target.value=''; }catch(_){} if(!fl) return; const id=Math.random().toString(36).slice(2,8); const put=(url)=>{ if(url) this.setState(s=>({files:{...(s.files||{}),[id]:url}})); setv(fl.name+' ['+'#'+id+']'); };
+        if(/^image\//.test(fl.type)&&!/svg/.test(fl.type)) this._shrinkImage(fl,1000,put); else if(f.fileAccept!=='any'&&!/^image\//.test(fl.type)) this._toast('This field accepts images only.'); else if(fl.size>2*1024*1024) this._toast('That file is larger than 2 MB.'); else { const rd=new FileReader(); rd.onload=()=>put(rd.result); rd.readAsDataURL(fl); } }); }
+    if(P.isEsign){ const k=where+':'+f.varName; P.signed=!!cv; P.unsigned=!cv; P.esignPw=(this.state.esignField||{})[k]||'';
+      P.setEsignPw=(e)=>this.setState({esignField:{...(this.state.esignField||{}),[k]:e.target.value}});
+      P.doEsign=ro?noop:(()=>{ const me=this._me(); if(!me) return; if(P.esignPw!==this._pwOf(me)){ this._toast('Password is incorrect. The field was not signed.'); return; } const n=this._now(); this.setState({esignField:{...(this.state.esignField||{}),[k]:''}}); setv('Signed by '+me.name+' ('+me.role+') · '+n.ts); }); }
+    if(P.isCoding){ const q=cv.trim().toLowerCase(); const hit=q?this.MEDDRA.find(x=>x[0].toLowerCase()===q):null; const near=!hit&&q.length>=3?this.MEDDRA.filter(x=>x[0].toLowerCase().includes(q)).slice(0,3):[];
+      P.codeText=hit?('Coded → PT: '+hit[0]+' · SOC: '+hit[1]):(q?(near.length?('Not coded yet. Did you mean: '+near.map(x=>x[0]).join(', ')+'?'):'Not coded yet: the coder will review this term'):'Start typing and pick a term from the list (sample MedDRA dictionary)');
+      P.codeStyle=`margin-top:6px;font-size:11.5px;font-weight:600;border-radius:7px;padding:6px 9px;${hit?'background:#f0fdf4;color:#166534;border:1px solid #bbf7d0':(q?'background:#fffbeb;color:#92400e;border:1px solid #fde68a':'background:#f4f6f7;color:#8b9aa6;border:1px solid #eef2f3')}`; }
+    if(P.isRange){ const units=opts.length?opts:['mg/dL','mmol/L']; P.unitVal=gv(f.varName+'_UNIT')||''; P.unitOpts=[{v:'',n:'Unit…'},...units.map(u=>({v:u,n:u}))]; P.onUnit=ro?noop:((e)=>setVar(f.varName+'_UNIT',e.target.value)); }
+    if(P.isGrid){ const cols=opts.length?opts:['Item','Value']; let rows=[]; try{ const j=JSON.parse(cv||'[]'); if(Array.isArray(j)) rows=j.map(r=>Array.isArray(r)?r:[]); }catch(_){ rows=cv?[[cv]]:[]; }
+      const tmpl=`display:grid;grid-template-columns:30px repeat(${cols.length},minmax(0,1fr)) 30px;gap:6px;align-items:center;padding:6px 8px`;
+      P.gridHeadStyle=tmpl+';background:#f4f6f7;font-size:10.5px;font-weight:700;color:#647787;text-transform:uppercase;letter-spacing:.3px'; P.gridRowStyle=tmpl+';border-top:1px solid #f0f3f4';
+      P.gridCols=cols.map(c=>({name:c}));
+      P.gridRows=rows.map((r,ri)=>({n:String(ri+1),dis:!!ro,cells:cols.map((c,ci)=>({v:r[ci]==null?'':String(r[ci]),dis:!!ro,ph:c,set:ro?noop:((e)=>{ const nr=rows.map(x=>cols.map((_,j)=>x[j]==null?'':x[j])); nr[ri][ci]=e.target.value; setv(JSON.stringify(nr)); })})),
+        del:ro?noop:(()=>{ const nr=rows.filter((_,i)=>i!==ri); setv(nr.length?JSON.stringify(nr):''); })}));
+      P.gridEmpty=rows.length===0; P.gridAdd=ro?noop:(()=>setv(JSON.stringify([...rows.map(x=>cols.map((_,j)=>x[j]==null?'':x[j])),cols.map(()=>'')])));
+      P.gridCount=rows.length+' row'+(rows.length===1?'':'s'); }
+    return P;
+  }
+
   renderVals(){
     const S=this.state, C=this.C; const R=this._routeOk(S.route);
     const titles={dashboard:['Study Dashboard','ONCO-2741 · A Phase II study of ONC-114 in advanced solid tumors'],builder:['Study Builder','Design eCRFs, edit checks and field-level role visibility'],entry:['Data Entry','Subject casebook — enter and correct clinical data'],queries:['Query Management','Raise, answer and close data queries'],audit:['Audit Trail','21 CFR Part 11 compliant · immutable event log'],users:['Users & Roles','Manage accounts, roles and privilege matrix'],reports:['Reports & Exports','Standard reports, dashboards and raw-data extracts'],outbox:['EDC notifications','Test mode · emails the system would send'],sites:['Sites','Register, activate and close study sites'],org:['Organisation settings','Branding and details of this client organisation'],clients:['Client organisations','Platform Admin · onboard and manage EDC clients'],support:['Support','Raise and track technical issues']};
@@ -3538,10 +3730,11 @@ class Component extends DCLogic {
     const canCreateStudy=this.has('Create new study');
     const canBuildD=this.has('Configure study design');
     const visTree=struct.map(v=>({id:v.id,name:v.name,copy:this.copyVisit(v.id),addForm:this.addForm(v.id),
-      forms:v.forms.map(fm=>({id:fm.id,name:fm.name,selected:fm.id===S.selectedFormId,select:this.selectForm(v.id,fm.id),copy:this.copyForm(v.id,fm.id),del:this.askDeleteForm(v.id,fm.id),
+      dragOver:this.onFormDragOver(),drop:this.onVisitDrop(v.id),boxStyle:`border-radius:9px;padding:2px;${S.dragFormId?'outline:1px dashed #b9ded7;outline-offset:2px':''}`,
+      forms:v.forms.map(fm=>({id:fm.id,name:fm.name,selected:fm.id===S.selectedFormId,select:this.selectForm(v.id,fm.id),copy:this.copyForm(v.id,fm.id),openCopy:this.openCopyForm(v.id,fm.id),menuOpen:!!(S.copyMenu&&S.copyMenu.fid===fm.id),targets:struct.map(tv=>({name:tv.name,note:tv.id===v.id?'  (same visit)':'',go:this.copyFormTo(v.id,fm.id,tv.id)})),dragEnd:this.onFormDragEnd,del:this.askDeleteForm(v.id,fm.id),
         top:this.formTopStatus(fm.id),
         dragStart:this.onFormDragStart(v.id,fm.id),dragOver:this.onFormDragOver(),drop:this.onFormDrop(v.id,fm.id),
-        style:`display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:8px;font-size:12.5px;cursor:grab;${fm.id===S.selectedFormId?'background:#e6f4f2;color:#0f766e;font-weight:600;border-left:3px solid #0f766e':'color:#647787;border-left:3px solid transparent'}`}))}));
+        style:`position:relative;display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:8px;font-size:12.5px;cursor:grab;opacity:${S.dragFormId===fm.id?'.45':'1'};${fm.id===S.selectedFormId?'background:#e6f4f2;color:#0f766e;font-weight:600;border-left:3px solid #0f766e':'color:#647787;border-left:3px solid transparent'}`}))}));
     const parseOpts=(s)=>((s||'').split(/[·\/]/).map(x=>x.trim()).filter(Boolean));
     const pvCat=(t)=> t==='section'?'section':(['yesno','radio'].includes(t)?'pill':(['dropdown','multi','checkbox','likert'].includes(t)?'select':(t==='longtext'?'area':'input')));
     const bf=ffList.map((f,i)=>{const sel=f.id===S.selectedFieldId;const isSec=f.type==='section';const t=this.TYPES[f.type]||{glyph:'?',name:f.type};const pv=pvCat(f.type);
@@ -3561,6 +3754,7 @@ class Component extends DCLogic {
     let pvHiddenN=0;
     const pvRows0=ffList.filter(f=>{ if(f.type==='section') return true; const ok=this._fieldShown(f,pvVals,pvByVar); if(!ok) pvHiddenN++; return ok; }).map(f=>{
       if(f.type==='section') return {isSection:true,isField:false,label:f.label};
+      if(f.type==='instr') return {isSection:false,isField:false,isInstr:true,text:f.instrText||f.validation||f.label||'Instruction'};
       const cat=pvCat(f.type); const isDate=f.type==='date'||f.type==='datetime';
       const opts=(f.type==='yesno'?['Yes','No']:((f.options&&f.options.length)?f.options:parseOpts(f.validation)));
       const cv=pvGv(f.varName); const ro=f.type==='calc'; const setv=this.setPv(f.varName);
@@ -3572,7 +3766,7 @@ class Component extends DCLogic {
         value:cv,onChange:ro?(()=>{}):setv,disabled:ro,placeholder:ro?'Calculated automatically':((f.dataType||'')+(f.unit?' · '+f.unit:'')),
         optionList:['',...opts],
         pills:opts.map(op=>({name:op,pick:ro?(()=>{}):(()=>setv(op)),style:`flex:1;min-width:80px;text-align:center;border-radius:8px;padding:9px 14px;font-size:13px;cursor:pointer;${cv===op?'border:1px solid #0f766e;background:#e6f4f2;color:#0f766e;font-weight:600':'border:1px solid #cfd8dc;color:#647787;background:#fff'}`})),
-        msgs,hasMsg:msgs.length>0,isDependent:!!(f.showIf&&f.showIf.srcVar),dependText:f.showIf&&f.showIf.srcVar?('↳ shown because '+this._condText(f.showIf)):''};
+        msgs,hasMsg:msgs.length>0,isDependent:!!(f.showIf&&f.showIf.srcVar),dependText:f.showIf&&f.showIf.srcVar?('↳ shown because '+this._condText(f.showIf)):'',...this._ctlProps(f,cv,setv,ro,pvGv,(k,val)=>this.setPv(k)(val),'pv')};
     });
     const previewRows=pvRows0.filter((r,i)=>!r.isSection||(pvRows0[i+1]&&!pvRows0[i+1].isSection));
     const pvFiring=previewRows.reduce((n,r)=>n+(r.msgs?r.msgs.length:0),0);
@@ -3623,7 +3817,8 @@ class Component extends DCLogic {
     const sdvToggleStyle=tgStyle(sdvOn), sdvToggleKnob=tgKnob(sdvOn), dmToggleStyle=tgStyle(dmOn), dmToggleKnob=tgKnob(dmOn);
     const sfMaxLength=sf.maxLength||'';
     const lenUnit=(['number','decimal','calc'].includes(sf.type))?'digits':'characters';
-    const isChoiceField=['dropdown','multi','radio','checkbox','likert'].includes(sf.type);
+    const isChoiceField=['dropdown','multi','radio','checkbox','likert','grid','range'].includes(sf.type);
+    const optsLabel={grid:'Grid columns',range:'Units',likert:'Scale points'}[sf.type]||'Response options'; const optsHint={grid:'one column per line, left to right',range:'shown in the unit list',likert:'left to right'}[sf.type]||'shown as choices'; const optsAddLabel={grid:'+ Add column',range:'+ Add unit',likert:'+ Add scale point'}[sf.type]||'+ Add option';
     const sfOptions=(sf.options||[]).map((o,i)=>({val:o,onChange:this.setOption(i),remove:this.removeOption(i)}));
     const sic=sf.showIf||null; const hasShowIf=!!sic;
     const showIfToggleStyle=tgStyle(hasShowIf), showIfToggleKnob=tgKnob(hasShowIf);
@@ -3748,7 +3943,7 @@ class Component extends DCLogic {
     const savedVals=(entryRec||{}).values||{};
     const draftOn=!!(S.entryDraft&&S.entryDraft.key===entryKey);
     const entryFF=curForm?this._fieldsOf(curForm.id):[];
-    const entryFlds=entryFF.filter(f=>f.type!=='section'&&f.varName);
+    const entryFlds=entryFF.filter(f=>f.type!=='section'&&f.type!=='instr'&&f.varName);
     const curVals=this._applyCalc(entryFF,{...savedVals,...(draftOn?S.entryDraft.values:{})});
     const isFrozen=entryKey?this._formFlag(entryKey,entryFlds,'frozen'):false, isLocked=entryKey?this._formFlag(entryKey,entryFlds,'locked'):false;
     const canEdit=this._canEditData()&&!isFrozen&&!isLocked&&!!ectx.sub;
@@ -3769,6 +3964,7 @@ class Component extends DCLogic {
     const roleNow=S.currentRole;
     const entryRows0=entryFF.filter(f=>(f.type==='section'||!f.visibleTo||!f.visibleTo.length||f.visibleTo.includes(roleNow))&&shownF(f)).map(f=>{
       if(f.type==='section') return {isSection:true,isField:false,id:f.id,label:f.label};
+      if(f.type==='instr') return {isSection:false,isField:false,isInstr:true,id:f.id,text:f.instrText||f.validation||f.label||'Instruction'};
       const cat=pvCat(f.type);
       const isDate=f.type==='date'||f.type==='datetime';
       const fq=studyQs.filter(q=>q.field===f.varName&&q.subject===curSubject.id);
@@ -3798,6 +3994,7 @@ class Component extends DCLogic {
         hasQuery:!!topQ, qLine:topQ?(topQ.id+'  |  '+topQ.status+'  |  '+topQ.text):'', qTag:topQ?this.queryTag(topQ):'',
         qStripStyle:`display:flex;align-items:flex-start;gap:7px;margin-top:7px;font-size:11px;line-height:1.4;cursor:pointer;border-radius:7px;padding:7px 9px;${topQ&&topQ.status==='Open'?'background:#fff7ed;border:1px solid #fed7aa;color:#b45309':(topQ&&topQ.status==='Answered'?'background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af':'background:#f0fdf4;border:1px solid #bbf7d0;color:#166534')}`,
         isDependent:!!(f.showIf&&f.showIf.srcVar), dependText:f.showIf&&f.showIf.srcVar?('↳ shown because '+this._condText(f.showIf)):'',
+        ...this._ctlProps(f,cv,setv,ro,(k)=>gvv(curVals,k),(k,val)=>this.onEntryValue(k)(val),'entry'),
       };
     });
     const entryRows=entryRows0.filter((r,i)=>!r.isSection||(entryRows0[i+1]&&!entryRows0[i+1].isSection));
@@ -4147,7 +4344,7 @@ class Component extends DCLogic {
       subjectOptions, curSubject, currentSubjectId:curSubject.id, selectSubject:this.selectSubject, showSubjects, canAddSubject, siteOptions,
       showAddSubject:S.showAddSubject, openAddSubject:this.openAddSubject, closeAddSubject:this.closeAddSubject, newSubject:S.newSubject, createSubject:this.createSubject,
       nsSubInitials:this.setNewSubject('initials'), nsSubSite:this.setNewSubject('site'),
-      fieldPanel:fp, fpOpen:fp.open, fpField, fpVar, closeFieldPanel:this.closeFieldPanel,
+      fieldPanel:fp, fpOpen:fp.open, fpField, fpVar, closeFieldPanel:this.closeFieldPanel, closeCopyMenu:this.closeCopyMenu,
       fpTabBoth:this.setFieldPanelTab('both'), fpTabQueries:this.setFieldPanelTab('queries'), fpTabAudit:this.setFieldPanelTab('audit'),
       fpBothStyle:fpTabBtn(fp.tab==='both'), fpQStyle:fpTabBtn(fp.tab==='queries'), fpAStyle:fpTabBtn(fp.tab==='audit'),
       fpShowQ, fpShowA, fpQueries, fpAudit, fpHasQ, fpHasA, fpNoQ:fpShowQ&&!fpHasQ, fpNoA:fpShowA&&!fpHasA,
@@ -4166,7 +4363,9 @@ class Component extends DCLogic {
       paletteFlat, controlTypes, dataTypes, opsList, varsCatalog, sfChecks, noChecks, hasSelectedField,
       cmpOps, mathOps, andOr, checkClauses, checkMessage, checkPreview, joiner:S.check.joiner, setJoiner:this.setJoiner, setCheckMessage:this.setCheckMessage, genMessage:this.genMessage, addClause:this.addClause, addCheck:this.addCheck,
       sdvToggleStyle, sdvToggleKnob, dmToggleStyle, dmToggleKnob, sdvOn, dmOn, toggleSDV:this.toggleFieldFlag('requireSDV'), toggleDM:this.toggleFieldFlag('requireDMReview'),
-      sfMaxLength, lenUnit, setMaxLength:this.setMaxLength, isChoiceField, sfOptions, addOption:this.addOption,
+      sfMaxLength, lenUnit, setMaxLength:this.setMaxLength, isChoiceField, sfOptions, addOption:this.addOption, optsLabel, optsHint, optsAddLabel,
+      isVasField:sf.type==='vas', isInstrField:sf.type==='instr', isFileField:sf.type==='file', setVasMin:this.setSfProp('vasMin'), setVasMax:this.setSfProp('vasMax'), setVasStep:this.setSfProp('vasStep'), setVasLeft:this.setSfProp('vasLeft'), setVasRight:this.setSfProp('vasRight'), setInstrText:this.setSfProp('instrText'), setFileAccept:this.setSfProp('fileAccept'),
+      meddraTerms:this.MEDDRA.map(x=>x[0]),
       hasShowIf, showIf:sic||{srcVar:'',op:'=',val:''}, showIfToggleStyle, showIfToggleKnob, toggleShowIf:this.toggleShowIf, setShowIfSrc:this.setShowIf('srcVar'), setShowIfOp:this.setShowIf('op'), setShowIfVal:this.setShowIf('val'),
       showIfVars, showIfOps, showIfNeedsVal, showIfHasChoices, showIfNoChoices, showIfChoices, showIfSummary,
       propTab, fieldTabStyle, formTabStyle, showFieldProps, showFormProps, setFieldTab:this.setPropTab('field'), setFormTab:this.setPropTab('form'),
