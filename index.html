@@ -33,11 +33,11 @@
   <!-- ============ SIDEBAR ============ -->
   <aside style="width:230px;flex-shrink:0;background:#0e1a1f;display:flex;flex-direction:column;color:#93a7ad">
     <div style="padding:20px 20px 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.07)">
-      <div style="{{ brandLogoStyle }}">{{ brandLogo }}</div>
-      <div style="min-width:0">
+      <sc-if value="{{ brandImg }}" hint-placeholder-val=""><img src="{{ brandImg }}" alt="{{ brandName }} logo" style="{{ brandImgStyle }}"></sc-if><sc-if value="{{ brandNoImg }}" hint-placeholder-val="{{ true }}"><div style="{{ brandLogoStyle }}">{{ brandLogo }}</div></sc-if>
+      <sc-if value="{{ showBrandText }}" hint-placeholder-val="{{ true }}"><div style="min-width:0">
         <div style="color:#fff;font-weight:600;font-size:15px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ brandName }}</div>
         <div style="font-size:10.5px;color:#93a7ad;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ brandSub }}</div>
-      </div>
+      </div></sc-if>
     </div>
     <nav style="flex:1;padding:12px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto">
       <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="7">
@@ -80,9 +80,20 @@
         <sc-if value="{{ isPlatformAdmin }}" hint-placeholder-val=""><select value="{{ currentOrgId }}" onChange="{{ setCurrentOrg }}" title="Client organisation" aria-label="Client organisation" style="border:1px solid #0e1a1f;border-radius:8px;padding:7px 9px;font-size:12.5px;font-weight:600;background:#0e1a1f;color:#fff;cursor:pointer;max-width:180px">
           <sc-for list="{{ orgOptions }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
         </select></sc-if>
-        <select value="{{ currentStudyId }}" onChange="{{ onStudyChange }}" title="Study" style="border:1px solid #cfd8dc;border-radius:8px;padding:7px 9px;font-size:12.5px;font-weight:600;background:#fff;cursor:pointer">
-          <sc-for list="{{ studyOptions }}" as="s" hint-placeholder-count="3"><option value="{{ s.id }}">{{ s.short }}</option></sc-for>
-        </select>
+        <div style="position:relative">
+          <button onClick="{{ openStudyPicker }}" title="Study · click and type to search" aria-label="Choose study" style="display:flex;align-items:center;gap:6px;border:1px solid #cfd8dc;border-radius:8px;padding:7px 9px;font-size:12.5px;font-weight:600;background:#fff;cursor:pointer;max-width:200px;font-family:inherit;color:#16202b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ curStudyShort }}</span><span style="color:#8b9aa6;font-size:10px;white-space:nowrap;flex-shrink:0">⌕ ▾</span></button>
+          <sc-if value="{{ studyPickerOpen }}" hint-placeholder-val="">
+          <div onClick="{{ closePicker }}" style="position:fixed;inset:0;z-index:58"></div>
+          <div style="position:absolute;top:40px;left:0;width:310px;background:#fff;border:1px solid #e3e8ea;border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.18);z-index:59;overflow:hidden">
+            <div style="padding:10px;border-bottom:1px solid #eef2f3"><input id="edc-pick-q" value="{{ pickQ }}" onInput="{{ setPickQ }}" onKeyDown="{{ pickKey }}" placeholder="{{ pickPh }}" aria-label="Search" autocomplete="off" class="mono" style="width:100%;border:1px solid #0f766e;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;outline:none"></div>
+            <div style="max-height:320px;overflow-y:auto">
+              <sc-for list="{{ pickItems }}" as="it" hint-placeholder-count="5"><button onClick="{{ it.pick }}" style="{{ it.style }}"><span class="mono" style="display:block;font-size:12.5px;font-weight:700;color:#16202b">{{ it.label }}</span><span style="display:block;font-size:11px;color:#8b9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ it.sub }}</span></button></sc-for>
+              <sc-if value="{{ pickEmpty }}" hint-placeholder-val=""><div style="padding:16px;text-align:center;font-size:12.5px;color:#a3b0b8">No match. Check the spelling or clear the search.</div></sc-if>
+            </div>
+            <div style="padding:7px 12px;border-top:1px solid #eef2f3;background:#fafbfb;font-size:11px;color:#8b9aa6">{{ pickMore }} · Enter picks the first</div>
+          </div>
+          </sc-if>
+        </div>
         <sc-if value="{{ canCreateStudy }}" hint-placeholder-val=""><button onClick="{{ onOpenNewStudy }}" title="New study" style="padding:7px 10px;border-radius:8px;border:1px solid #0f766e;background:#e6f4f2;color:#0f766e;font-size:12.5px;font-weight:700">+</button></sc-if>
       </div>
       <sc-if value="{{ showSubjects }}" hint-placeholder-val="">
@@ -90,9 +101,20 @@
         <select value="{{ currentSiteId }}" onChange="{{ selectSite }}" class="mono" title="Site" style="border:1px solid #cfd8dc;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:600;background:#fff;cursor:pointer;max-width:120px">
           <sc-for list="{{ siteFilterOptions }}" as="s" hint-placeholder-count="3"><option value="{{ s }}">{{ s }}</option></sc-for>
         </select>
-        <select value="{{ currentSubjectId }}" onChange="{{ selectSubject }}" class="mono" title="Subject" style="border:1px solid #cfd8dc;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:600;background:#fff;cursor:pointer;max-width:150px">
-          <sc-for list="{{ subjectOptions }}" as="s" hint-placeholder-count="3"><option value="{{ s.id }}">{{ s.label }}</option></sc-for>
-        </select>
+        <div style="position:relative">
+          <button onClick="{{ openSubjectPicker }}" class="mono" title="Subject · click and type the subject ID" aria-label="Choose subject" style="display:flex;align-items:center;gap:6px;border:1px solid #cfd8dc;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:600;background:#fff;cursor:pointer;max-width:170px;color:#16202b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ curSubjectLabel }}</span><span style="color:#8b9aa6;font-size:10px;white-space:nowrap;flex-shrink:0">⌕ ▾</span></button>
+          <sc-if value="{{ subjectPickerOpen }}" hint-placeholder-val="">
+          <div onClick="{{ closePicker }}" style="position:fixed;inset:0;z-index:58"></div>
+          <div style="position:absolute;top:40px;right:0;width:310px;background:#fff;border:1px solid #e3e8ea;border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.18);z-index:59;overflow:hidden">
+            <div style="padding:10px;border-bottom:1px solid #eef2f3"><input id="edc-pick-q" value="{{ pickQ }}" onInput="{{ setPickQ }}" onKeyDown="{{ pickKey }}" placeholder="{{ pickPh }}" aria-label="Search" autocomplete="off" class="mono" style="width:100%;border:1px solid #0f766e;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;outline:none"></div>
+            <div style="max-height:320px;overflow-y:auto">
+              <sc-for list="{{ pickItems }}" as="it" hint-placeholder-count="5"><button onClick="{{ it.pick }}" style="{{ it.style }}"><span class="mono" style="display:block;font-size:12.5px;font-weight:700;color:#16202b">{{ it.label }}</span><span style="display:block;font-size:11px;color:#8b9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ it.sub }}</span></button></sc-for>
+              <sc-if value="{{ pickEmpty }}" hint-placeholder-val=""><div style="padding:16px;text-align:center;font-size:12.5px;color:#a3b0b8">No match. Check the spelling or clear the search.</div></sc-if>
+            </div>
+            <div style="padding:7px 12px;border-top:1px solid #eef2f3;background:#fafbfb;font-size:11px;color:#8b9aa6">{{ pickMore }} · Enter picks the first</div>
+          </div>
+          </sc-if>
+        </div>
         <sc-if value="{{ canAddSubject }}" hint-placeholder-val=""><button onClick="{{ openAddSubject }}" title="Add subject" style="padding:7px 10px;border-radius:8px;border:1px solid #0f766e;background:#0f766e;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer">+</button></sc-if>
       </div>
       </sc-if>
@@ -104,20 +126,37 @@
             <sc-if value="{{ noProfilePic }}" hint-placeholder-val="{{ true }}"><span>{{ meInitials }}</span></sc-if>
           </button>
           <sc-if value="{{ showProfile }}" hint-placeholder-val="">
-          <div style="position:absolute;right:0;top:44px;width:288px;background:#fff;border:1px solid #e3e8ea;border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.18);z-index:60;overflow:hidden">
-            <div style="padding:16px 16px 14px;border-bottom:1px solid #eef2f3;display:flex;align-items:center;gap:11px">
-              <div style="width:42px;height:42px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;overflow:hidden">
+          <div style="position:absolute;right:0;top:44px;width:330px;max-height:calc(100vh - 80px);overflow-y:auto;background:#fff;border:1px solid #e3e8ea;border-radius:12px;box-shadow:0 16px 44px rgba(0,0,0,.18);z-index:60">
+            <div style="padding:16px 16px 12px;border-bottom:1px solid #eef2f3;display:flex;align-items:center;gap:11px">
+              <div style="width:42px;height:42px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;overflow:hidden;flex-shrink:0">
                 <sc-if value="{{ profilePic }}" hint-placeholder-val=""><span style="{{ avatarBg }}"></span></sc-if>
                 <sc-if value="{{ noProfilePic }}" hint-placeholder-val="{{ true }}"><span>{{ meInitials }}</span></sc-if>
               </div>
               <div style="min-width:0">
                 <div style="font-size:13.5px;font-weight:600">{{ meName }}</div>
                 <div style="font-size:11.5px;color:#8b9aa6">{{ currentRole }}</div>
-                <div class="mono" style="font-size:11px;color:#a3b0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ meEmail }}</div>
               </div>
             </div>
-            <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
-              <label style="font-size:12px;font-weight:600;color:#0f766e;background:#e6f4f2;border-radius:8px;padding:9px 12px;text-align:center;cursor:pointer;display:block">
+            <div style="padding:10px 16px 12px;border-bottom:1px solid #eef2f3">
+              <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0"><span style="color:#8b9aa6;flex-shrink:0">Username</span><span style="font-weight:600;color:#16202b;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;text-align:right;min-width:0;overflow-wrap:anywhere">{{ prof.username }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0"><span style="color:#8b9aa6;flex-shrink:0">Email</span><span style="font-weight:600;color:#16202b;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;text-align:right;min-width:0;overflow-wrap:anywhere">{{ prof.email }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0"><span style="color:#8b9aa6;flex-shrink:0">Organisation</span><span style="font-weight:600;color:#16202b;text-align:right;min-width:0;overflow-wrap:anywhere">{{ prof.org }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0"><span style="color:#8b9aa6;flex-shrink:0">Last sign-in</span><span style="font-weight:600;color:#16202b;text-align:right;min-width:0;overflow-wrap:anywhere">{{ prof.lastSignIn }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0"><span style="color:#8b9aa6;flex-shrink:0">This session since</span><span style="font-weight:600;color:#16202b;text-align:right;min-width:0;overflow-wrap:anywhere">{{ prof.thisSignIn }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0"><span style="color:#8b9aa6;flex-shrink:0">Failed sign-ins since</span><span style="{{ profFailedStyle }};text-align:right">{{ prof.failed }}</span></div>
+              <div style="margin-top:8px;background:#f4f6f7;border-radius:8px;padding:9px 10px">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px"><span style="color:#647787">Session times out in</span><span class="mono" style="font-weight:700;font-size:14px;color:#16202b">{{ sessionLeftText }}</span></div>
+                <div style="height:4px;border-radius:4px;background:#e3e8ea;margin-top:6px;overflow:hidden"><div style="{{ sessionBarStyle }}"></div></div>
+                <div style="font-size:10.5px;color:#8b9aa6;margin-top:5px">You are signed out after 15 minutes without activity.</div>
+              </div>
+            </div>
+            <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #eef2f3">
+              <button onClick="{{ openPwModal }}" style="width:100%;padding:9px;border:1px solid #cfd8dc;background:#fff;color:#16202b;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left">🔑&nbsp; Change password <span style="float:right;color:#8b9aa6;font-weight:400;font-size:11px">{{ prof.pwChanged }}</span></button>
+              <button onClick="{{ openSupport }}" style="width:100%;padding:9px;border:1px solid #0f766e;background:#e6f4f2;color:#0f766e;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left">🎫&nbsp; Support <span style="font-weight:500;font-size:11px">· raise or view your tickets</span><sc-if value="{{ hasMyOpenTickets }}" hint-placeholder-val=""><span style="float:right;background:#0f766e;color:#fff;border-radius:20px;padding:0 7px;font-size:11px">{{ myOpenTickets }} open</span></sc-if></button>
+              <div style="font-size:11.5px;color:#647787;line-height:1.45;background:#fafbfb;border:1px solid #eef2f3;border-radius:8px;padding:8px 10px">For technical issues contact <a href="{{ supportMailto }}" style="color:#0f766e;font-weight:700">{{ supportEmail }}</a></div>
+            </div>
+            <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+              <label style="font-size:12px;font-weight:600;color:#0f766e;background:#e6f4f2;border-radius:8px;padding:8px 12px;text-align:center;cursor:pointer;display:block">
                 Add profile picture
                 <input type="file" accept="image/*" onChange="{{ onPickProfilePic }}" style="display:none">
               </label>
@@ -130,7 +169,7 @@
             </div>
             <div style="border-top:1px solid #eef2f3;padding:12px 16px">
               <button onClick="{{ logout }}" style="width:100%;padding:9px;border:1px solid #f3d0d0;background:#fef5f5;color:#b91c1c;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer">Log out / switch user</button>
-              <button onClick="{{ askReset }}" style="width:100%;margin-top:8px;padding:8px;border:1px dashed #cfd8dc;background:#fff;color:#647787;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">Reset all test data…</button>
+              <sc-if value="{{ showResetData }}" hint-placeholder-val=""><button onClick="{{ askReset }}" style="width:100%;margin-top:8px;padding:8px;border:1px dashed #cfd8dc;background:#fff;color:#647787;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">Reset all test data…</button></sc-if>
             </div>
           </div>
           </sc-if>
@@ -860,23 +899,48 @@
               <button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.name }} · {{ c.count }}</button>
             </sc-for>
           </div>
-          <div style="display:grid;grid-template-columns:78px 1fr 92px 78px;gap:10px;padding:9px 14px;background:#f4f6f7;border-bottom:1px solid #e3e8ea;font-size:11px;font-weight:600;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px">
-            <div>ID</div><div>Query</div><div>Status</div><div>Age</div>
+          <sc-if value="{{ hasQSel }}" hint-placeholder-val="">
+          <div style="padding:10px 14px;background:#0e1a1f;color:#fff;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span style="font-size:12.5px;font-weight:700;white-space:nowrap">{{ qSelText }}</span>
+            <input value="{{ qBulkMsg }}" onInput="{{ setQBulkMsg }}" aria-label="Bulk message" placeholder="Response / re-query text / cancel reason…" style="flex:1;min-width:180px;border:1px solid #3a4a50;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#13252b;color:#fff">
+            <sc-for list="{{ qBulkBtns }}" as="b" hint-placeholder-count="4"><button onClick="{{ b.go }}" disabled="{{ b.disabled }}" title="{{ b.title }}" style="{{ b.style }}">{{ b.label }}</button></sc-for>
+            <button onClick="{{ clearQSel }}" style="padding:7px 10px;border-radius:7px;font-size:12px;font-weight:600;border:none;background:transparent;color:#93a7ad;cursor:pointer;text-decoration:underline">Clear</button>
+          </div>
+          </sc-if>
+          <div style="display:grid;grid-template-columns:28px 70px 92px minmax(0,1fr) 104px 86px 46px;gap:8px;padding:9px 14px 4px;background:#f4f6f7;font-size:11px;font-weight:600;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px;align-items:center">
+            <div><input type="checkbox" checked="{{ qAllChecked }}" onChange="{{ toggleQSelAll }}" aria-label="Select all queries shown" title="Select all queries that match the filters" style="cursor:pointer;width:15px;height:15px"></div><div>ID</div><div>Subject</div><div>Query</div><div>Raised by</div><div>Status</div><div>Age</div>
+          </div>
+          <div style="display:grid;grid-template-columns:28px 70px 92px minmax(0,1fr) 104px 86px 46px;gap:8px;padding:4px 14px 8px;background:#f4f6f7;border-bottom:1px solid #e3e8ea;align-items:center">
+            <div></div>
+            <input value="{{ qCol.id }}" onInput="{{ setQCol_id }}" placeholder="Q-…" aria-label="Filter by query ID" class="mono" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;font-weight:500;text-transform:none;letter-spacing:0;color:#16202b">
+            <input value="{{ qCol.subject }}" onInput="{{ setQCol_subject }}" placeholder="Subject/site" aria-label="Filter by subject or site" class="mono" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;font-weight:500;text-transform:none;letter-spacing:0;color:#16202b">
+            <input value="{{ qCol.query }}" onInput="{{ setQCol_query }}" placeholder="Field, form, visit or text…" aria-label="Filter by query target or text" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;font-weight:500;text-transform:none;letter-spacing:0;color:#16202b">
+            <input value="{{ qCol.raised }}" onInput="{{ setQCol_raised }}" placeholder="Name / group" aria-label="Filter by raised by" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;font-weight:500;text-transform:none;letter-spacing:0;color:#16202b">
+            <input value="{{ qCol.status }}" onInput="{{ setQCol_status }}" placeholder="Status" aria-label="Filter by status" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;font-weight:500;text-transform:none;letter-spacing:0;color:#16202b">
+            <input value="{{ qCol.age }}" onInput="{{ setQCol_age }}" placeholder="≥d" title="Age in days: 7 means 7 or more; also &lt;7, &gt;7, =7" aria-label="Filter by age in days" class="mono" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;font-weight:500;text-transform:none;letter-spacing:0;color:#16202b">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 14px;background:#fafbfb;border-bottom:1px solid #eef2f3;font-size:11.5px;color:#647787">
+            <span>{{ qCountText }}</span>
+            <sc-if value="{{ qColActive }}" hint-placeholder-val=""><button onClick="{{ clearQCols }}" style="border:none;background:transparent;color:#0f766e;font-size:11.5px;font-weight:700;cursor:pointer">Clear column filters</button></sc-if>
           </div>
           <div style="flex:1;overflow-y:auto;background:#fff">
             <sc-if value="{{ noQueries }}" hint-placeholder-val=""><div style="padding:28px;text-align:center;font-size:13px;color:#a3b0b8">No queries in this view.</div></sc-if>
             <sc-for list="{{ queries }}" as="q" hint-placeholder-count="6">
               <div onClick="{{ q.select }}" style="{{ q.rowStyle }}">
+                <div onClick="{{ stop }}"><input type="checkbox" checked="{{ q.checked }}" onChange="{{ q.toggleSel }}" aria-label="Select {{ q.id }}" style="cursor:pointer;width:15px;height:15px"></div>
                 <div class="mono" style="font-size:12px;font-weight:600;color:#0f766e">{{ q.id }}</div>
+                <div class="mono" style="min-width:0;font-size:11.5px"><div style="font-weight:700;color:#16202b">{{ q.subject }}</div><div style="color:#8b9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.site }}</div></div>
                 <div style="min-width:0">
                   <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="{{ q.tagStyle }}">{{ q.tag }}</span>{{ q.tgt }}</div>
-                  <div style="font-size:11.5px;color:#8b9aa6" class="mono">{{ q.subject }} · {{ q.site }}</div>
+                  <div style="font-size:11.5px;color:#8b9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.text }}</div>
                   <button onClick="{{ q.gotoField }}" style="margin-top:4px;font-size:11px;font-weight:600;color:#0f766e;background:#e6f4f2;border:none;border-radius:6px;padding:3px 9px;cursor:pointer">{{ q.gotoLabel }}</button>
                 </div>
+                <div style="font-size:11.5px;color:#647787;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="{{ q.raisedShort }}">{{ q.raisedShort }}</div>
                 <div><span style="{{ q.badgeStyle }}">{{ q.status }}</span></div>
                 <div class="mono" style="font-size:12px;font-weight:600;color:#647787">{{ q.ageText }}</div>
               </div>
             </sc-for>
+            <sc-if value="{{ qHasMore }}" hint-placeholder-val=""><div style="padding:12px;text-align:center"><button onClick="{{ moreQ }}" style="padding:7px 16px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:12.5px;font-weight:600;color:#0f766e;cursor:pointer">Show 200 more</button></div></sc-if>
           </div>
         </div>
         <!-- detail -->
@@ -948,13 +1012,21 @@
           <select value="{{ auditFilter }}" onChange="{{ setAuditFilter }}" style="border:1px solid #cfd8dc;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;background:#fff">
             <sc-for list="{{ afOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o }}">{{ o }}</option></sc-for>
           </select>
-          <input value="{{ auditSearch }}" onInput="{{ setAuditSearch }}" aria-label="Search audit trail" placeholder="Search user, subject, field…" style="flex:1;max-width:320px;border:1px solid #cfd8dc;border-radius:8px;padding:8px 12px;font-size:13px">
+          <input value="{{ auditSearch }}" onInput="{{ setAuditSearch }}" aria-label="Search audit trail" placeholder="Search all columns…" style="flex:1;max-width:320px;border:1px solid #cfd8dc;border-radius:8px;padding:8px 12px;font-size:13px">
+          <span style="font-size:12px;color:#647787;flex:1">{{ auditCountText }}</span>
+          <sc-if value="{{ auditFiltered }}" hint-placeholder-val=""><button onClick="{{ clearAuditCols }}" style="padding:8px 12px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:12.5px;font-weight:600;color:#647787;cursor:pointer">Clear filters</button>
+          <button onClick="{{ exportAuditFiltered }}" style="padding:8px 12px;border-radius:8px;border:1px solid #0f766e;background:#e6f4f2;font-size:12.5px;font-weight:700;color:#0f766e;cursor:pointer">↓ Export filtered (CSV)</button></sc-if>
         </div>
 
         <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;overflow:hidden">
           <div style="display:grid;grid-template-columns:172px 130px 130px 1fr 120px 120px 1fr 54px;gap:0;background:#f4f6f7;border-bottom:1px solid #e3e8ea;font-size:11px;font-weight:600;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px">
             <div style="padding:10px 12px">Timestamp</div><div style="padding:10px 12px">User</div><div style="padding:10px 12px">Action</div><div style="padding:10px 12px">Target / field</div><div style="padding:10px 12px">Old value</div><div style="padding:10px 12px">New value</div><div style="padding:10px 12px">Reason for change</div><div style="padding:10px 12px;text-align:center">E-sig</div>
           </div>
+          <div style="display:grid;grid-template-columns:172px 130px 130px 1fr 120px 120px 1fr 54px;gap:0;background:#f8fafa;border-bottom:1px solid #e3e8ea">
+            <sc-for list="{{ auditColCells }}" as="c" hint-placeholder-count="7"><div style="padding:6px 8px"><input value="{{ c.v }}" onInput="{{ c.set }}" placeholder="{{ c.ph }}" aria-label="Filter {{ c.name }}" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:5px 7px;font-size:11.5px;background:#fff;font-weight:500;text-transform:none;letter-spacing:0;color:#16202b"></div></sc-for>
+            <div style="padding:6px 4px"><select value="{{ auditSig }}" onChange="{{ setAuditSig }}" aria-label="Filter e-signature" style="width:100%;border:1px solid #d5dde1;border-radius:6px;padding:4px 2px;font-size:11px;background:#fff"><option value="">All</option><option value="yes">✎</option><option value="no">None</option></select></div>
+          </div>
+          <sc-if value="{{ noAuditRows }}" hint-placeholder-val=""><div style="padding:26px;text-align:center;font-size:13px;color:#a3b0b8">No audit records match these filters.</div></sc-if>
           <sc-for list="{{ auditRows }}" as="a" hint-placeholder-count="10">
             <div style="display:grid;grid-template-columns:172px 130px 130px 1fr 120px 120px 1fr 54px;gap:0;border-bottom:1px solid #f0f3f4;font-size:12px;align-items:center;background:{{ a.zebra }}">
               <div class="mono" style="padding:10px 12px;font-size:11px;color:#647787">{{ a.ts }}</div>
@@ -969,6 +1041,7 @@
               </div>
             </div>
           </sc-for>
+          <sc-if value="{{ auditHasMore }}" hint-placeholder-val=""><div style="padding:12px;text-align:center;border-top:1px solid #eef2f3"><button onClick="{{ moreAudit }}" style="padding:7px 16px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:12.5px;font-weight:600;color:#0f766e;cursor:pointer">Show 300 more</button></div></sc-if>
         </div>
       </div>
       </sc-if>
@@ -985,11 +1058,11 @@
           </div>
         </div>
         <div style="background:#fff;border:1px solid #e3e8ea;border-radius:12px;overflow:hidden;margin-bottom:26px">
-          <div style="display:grid;grid-template-columns:1.3fr 1.5fr 1.2fr 80px 128px 90px 1.1fr 54px 150px;background:#f4f6f7;border-bottom:1px solid #e3e8ea;font-size:11px;font-weight:600;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px">
+          <div style="display:grid;grid-template-columns:1.3fr 1.5fr 1.2fr 80px 128px 90px 1.1fr 54px 190px;background:#f4f6f7;border-bottom:1px solid #e3e8ea;font-size:11px;font-weight:600;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px">
             <div style="padding:10px 14px">Name</div><div style="padding:10px 14px">Email</div><div style="padding:10px 14px">Role</div><div style="padding:10px 14px">Sites</div><div style="padding:10px 14px">Environments</div><div style="padding:10px 14px">Status</div><div style="padding:10px 14px">Last login</div><div style="padding:10px 14px">MFA</div><div style="padding:10px 14px">Access</div>
           </div>
           <sc-for list="{{ users }}" as="u" hint-placeholder-count="9">
-            <div style="display:grid;grid-template-columns:1.3fr 1.5fr 1.2fr 80px 128px 90px 1.1fr 54px 150px;border-bottom:1px solid #f0f3f4;font-size:13px;align-items:center">
+            <div style="display:grid;grid-template-columns:1.3fr 1.5fr 1.2fr 80px 128px 90px 1.1fr 54px 190px;border-bottom:1px solid #f0f3f4;font-size:13px;align-items:center">
               <div style="padding:11px 14px;display:flex;align-items:center;gap:10px;font-weight:600"><span style="width:28px;height:28px;border-radius:50%;background:#e6f4f2;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0">{{ u.initials }}</span><span>{{ u.name }}</span></div>
               <div class="mono" style="padding:11px 14px;font-size:12px;color:#647787">{{ u.email }}</div>
               <div style="padding:11px 14px">{{ u.role }}</div>
@@ -998,7 +1071,7 @@
               <div style="padding:11px 14px"><span style="{{ u.statusStyle }}">{{ u.status }}</span></div>
               <div class="mono" style="padding:11px 14px;font-size:11.5px;color:#647787">{{ u.last }}</div>
               <div style="padding:11px 14px"><sc-if value="{{ u.mfa }}" hint-placeholder-val="{{ true }}"><span style="color:#166534;font-weight:600;font-size:12px">✓ On</span></sc-if></div>
-              <div style="padding:11px 14px;display:flex;gap:5px;flex-wrap:wrap"><sc-if value="{{ u.showReset }}" hint-placeholder-val=""><button onClick="{{ u.resetPw }}" title="Email a temporary password" style="font-size:11px;font-weight:600;color:#0f766e;background:#e6f4f2;border:1px solid #b9ded7;border-radius:6px;padding:4px 9px;cursor:pointer">Reset pw</button></sc-if><sc-if value="{{ u.showRevoke }}" hint-placeholder-val=""><button onClick="{{ u.revoke }}" style="font-size:11px;font-weight:600;color:#b91c1c;background:#fef5f5;border:1px solid #f3d0d0;border-radius:6px;padding:4px 9px;cursor:pointer">Revoke</button></sc-if></div>
+              <div style="padding:11px 14px;display:flex;gap:5px;flex-wrap:wrap"><sc-if value="{{ u.showTicketAdmin }}" hint-placeholder-val=""><button onClick="{{ u.toggleTicketAdmin }}" title="Ticket admins can see, answer, forward and resolve support tickets for their studies" style="{{ u.taStyle }}">{{ u.taLabel }}</button></sc-if><sc-if value="{{ u.showReset }}" hint-placeholder-val=""><button onClick="{{ u.resetPw }}" title="Email a temporary password" style="font-size:11px;font-weight:600;color:#0f766e;background:#e6f4f2;border:1px solid #b9ded7;border-radius:6px;padding:4px 9px;cursor:pointer">Reset pw</button></sc-if><sc-if value="{{ u.showRevoke }}" hint-placeholder-val=""><button onClick="{{ u.revoke }}" style="font-size:11px;font-weight:600;color:#b91c1c;background:#fef5f5;border:1px solid #f3d0d0;border-radius:6px;padding:4px 9px;cursor:pointer">Revoke</button></sc-if></div>
             </div>
           </sc-for>
         </div>
@@ -1096,7 +1169,7 @@
       <div style="padding:22px 28px;max-width:980px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px">
           <div style="display:flex;align-items:center;gap:12px">
-            <div style="{{ brandLogoStyle }}">{{ brandLogo }}</div>
+            <sc-if value="{{ brandImg }}" hint-placeholder-val=""><img src="{{ brandImg }}" alt="{{ brandName }} logo" style="{{ brandImgStyle }}"></sc-if><sc-if value="{{ brandNoImg }}" hint-placeholder-val="{{ true }}"><div style="{{ brandLogoStyle }}">{{ brandLogo }}</div></sc-if>
             <div><div style="font-weight:700;font-size:17px">{{ orgInfo.edcName }}</div><div style="font-size:12.5px;color:#647787">{{ orgInfo.name }} · <span style="{{ orgInfo.statusStyle }}">{{ orgInfo.status }}</span></div></div>
           </div>
           <sc-if value="{{ canEditOrg }}" hint-placeholder-val=""><button onClick="{{ editMyOrg }}" style="padding:8px 14px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer">Edit branding &amp; details</button></sc-if>
@@ -1144,7 +1217,7 @@
             <tbody>
               <sc-for list="{{ orgRows }}" as="o" hint-placeholder-count="2">
                 <tr style="border-bottom:1px solid #f0f3f4">
-                  <td style="padding:11px 14px"><div style="display:flex;align-items:center;gap:10px"><div style="{{ o.logoStyle }}">{{ o.logo }}</div><div><div style="font-weight:700">{{ o.edcName }}</div><div style="font-size:11.5px;color:#647787">{{ o.name }}</div></div></div></td>
+                  <td style="padding:11px 14px"><div style="display:flex;align-items:center;gap:10px"><sc-if value="{{ o.logoImg }}" hint-placeholder-val=""><img src="{{ o.logoImg }}" alt="" style="{{ o.logoImgStyle }}"></sc-if><sc-if value="{{ o.noLogoImg }}" hint-placeholder-val="{{ true }}"><div style="{{ o.logoStyle }}">{{ o.logo }}</div></sc-if><div><div style="font-weight:700">{{ o.edcName }}</div><div style="font-size:11.5px;color:#647787">{{ o.name }}</div></div></div></td>
                   <td class="mono" style="padding:11px 14px;font-size:11.5px">{{ o.domainText }}</td>
                   <td style="padding:11px 14px">{{ o.admins }}</td>
                   <td class="mono" style="padding:11px 14px">{{ o.studies }}</td>
@@ -1161,6 +1234,86 @@
               </sc-for>
             </tbody>
           </table>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ===== SUPPORT TICKETS ===== -->
+      <sc-if value="{{ isSupport }}" hint-placeholder-val="">
+      <div style="display:flex;height:100%">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;border-right:1px solid #e3e8ea">
+          <div style="padding:16px 20px 12px;background:#fff;border-bottom:1px solid #e3e8ea">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+              <div><div style="font-weight:700;font-size:15px">{{ supportTitle }}</div><div style="font-size:12px;color:#647787">{{ supportIntro }} · or email <a href="{{ supportMailto }}" style="color:#0f766e;font-weight:600">{{ supportEmail }}</a></div></div>
+              <sc-if value="{{ canRaiseTicket }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openTicketModal }}" style="padding:9px 20px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">+ Raise ticket</button></sc-if>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px">
+              <sc-for list="{{ ticketKpis }}" as="k" hint-placeholder-count="5"><div style="border:1px solid #e3e8ea;border-radius:9px;padding:8px 10px"><div style="font-size:18px;font-weight:700;color:{{ k.color }}">{{ k.value }}</div><div style="font-size:10.5px;color:#8b9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ k.label }}</div></div></sc-for>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <sc-for list="{{ ticketChips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.name }} · {{ c.count }}</button></sc-for>
+              <input value="{{ ticketSearch }}" onInput="{{ setTicketSearch }}" placeholder="Search ID, subject, organisation…" aria-label="Search tickets" style="margin-left:auto;min-width:200px;border:1px solid #cfd8dc;border-radius:8px;padding:6px 10px;font-size:12.5px">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:76px minmax(0,1fr) 70px 92px 40px;gap:8px;padding:9px 14px;background:#f4f6f7;border-bottom:1px solid #e3e8ea;font-size:11px;font-weight:600;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px">
+            <div>Ticket</div><div>Subject</div><div>Priority</div><div>Status</div><div>Age</div>
+          </div>
+          <div style="flex:1;overflow-y:auto;background:#fff">
+            <sc-if value="{{ noTickets }}" hint-placeholder-val=""><div style="padding:28px;text-align:center;font-size:13px;color:#a3b0b8">No tickets in this view.</div></sc-if>
+            <sc-for list="{{ ticketRows }}" as="t" hint-placeholder-count="4">
+              <div onClick="{{ t.select }}" style="{{ t.rowStyle }}">
+                <div class="mono" style="font-size:12px;font-weight:700;color:#0f766e">{{ t.id }}</div>
+                <div style="min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><sc-if value="{{ t.showFwd }}" hint-placeholder-val=""><span style="{{ t.fwdStyle }}">→ PA</span></sc-if>{{ t.subject }}</div><div style="font-size:11.5px;color:#8b9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.metaText }}</div></div>
+                <div><span style="{{ t.sevStyle }}">{{ t.severity }}</span></div>
+                <div><span style="{{ t.statusStyle }}">{{ t.status }}</span></div>
+                <div class="mono" style="font-size:12px;font-weight:600;color:#647787">{{ t.ageText }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="width:440px;flex-shrink:0;background:#fff;display:flex;flex-direction:column;overflow:hidden">
+          <sc-if value="{{ noSelTicket }}" hint-placeholder-val=""><div style="padding:40px 28px;text-align:center;color:#8b9aa6;font-size:13px;line-height:1.6">No ticket selected.<br>Raise a ticket for any technical issue: login problems, errors, slow screens or questions about how something works.</div></sc-if>
+          <sc-if value="{{ hasSelTicket }}" hint-placeholder-val="">
+          <div style="padding:18px 22px;border-bottom:1px solid #e3e8ea">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+              <span class="mono" style="font-size:15px;font-weight:700;color:#0f766e">{{ selTicket.id }}</span>
+              <div style="display:flex;gap:5px"><span style="{{ selTicket.sevStyle }}">{{ selTicket.severity }}</span><span style="{{ selTicket.statusStyle }}">{{ selTicket.status }}</span></div>
+            </div>
+            <div style="font-size:14px;font-weight:700;line-height:1.35">{{ selTicket.subject }}</div>
+            <div style="font-size:11.5px;color:#8b9aa6;margin-top:2px">Open for {{ selTicket.ageText }}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px">
+              <sc-for list="{{ selTicket.meta }}" as="m" hint-placeholder-count="8"><div style="min-width:0"><div style="font-size:10.5px;color:#a3b0b8">{{ m.k }}</div><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="{{ m.v }}">{{ m.v }}</div></div></sc-for>
+            </div>
+            <sc-if value="{{ isStaffDesk }}" hint-placeholder-val="">
+              <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+                <select value="{{ selTicket.status }}" onChange="{{ setTicketStatus }}" aria-label="Ticket status" style="flex:1;border:1px solid #cfd8dc;border-radius:8px;padding:7px 9px;font-size:12.5px;font-weight:600;background:#fff;cursor:pointer"><sc-for list="{{ ticketStatusOptions }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for></select>
+                <button onClick="{{ assignTicketToMe }}" style="padding:7px 12px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:12px;font-weight:600;color:#16202b;cursor:pointer;white-space:nowrap">Assign to me</button>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                <sc-if value="{{ showMarkResolved }}" hint-placeholder-val=""><button onClick="{{ markTicketResolved }}" style="flex:1;padding:8px 12px;border-radius:8px;border:none;background:#166534;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap">✓ Mark resolved</button></sc-if>
+                <sc-if value="{{ showForward }}" hint-placeholder-val=""><button onClick="{{ forwardTicket }}" style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid #0e1a1f;background:#0e1a1f;color:#2dd4bf;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap">Forward to Platform Admin →</button></sc-if>
+              </div>
+            </sc-if>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:16px 22px">
+            <div style="display:flex;gap:10px;margin-bottom:14px">
+              <div style="width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e">!</div>
+              <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">{{ selTicket.byName }} <span style="color:#a3b0b8;font-weight:400">· {{ selTicket.created }}</span></div><div style="background:#f4f6f7;border-radius:0 10px 10px 10px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:4px;white-space:pre-wrap">{{ selTicket.desc }}</div>
+                <sc-if value="{{ selTicket.hasShot }}" hint-placeholder-val=""><img src="{{ selTicket.shot }}" alt="Screenshot attached to the ticket" style="display:block;max-width:100%;margin-top:8px;border:1px solid #e3e8ea;border-radius:8px"></sc-if></div>
+            </div>
+            <sc-for list="{{ selTicket.thread }}" as="m" hint-placeholder-count="0">
+              <sc-if value="{{ m.isSys }}" hint-placeholder-val=""><div style="text-align:center;font-size:11px;color:#8b9aa6;margin:0 0 14px">{{ m.msg }} · {{ m.when }}</div></sc-if>
+              <sc-if value="{{ m.isMsg }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:10px;margin-bottom:14px"><div style="{{ m.avStyle }}">{{ m.avatar }}</div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">{{ m.who }} <span style="color:#a3b0b8;font-weight:400">· {{ m.role }} · {{ m.when }}</span></div><div style="{{ m.bubbleStyle }}">{{ m.msg }}</div></div></div></sc-if>
+            </sc-for>
+          </div>
+          <div style="border-top:1px solid #e3e8ea;padding:14px 22px;background:#fafbfb">
+            <textarea value="{{ ticketDraft }}" onInput="{{ setTicketDraft }}" placeholder="{{ ticketReplyPh }}" aria-label="Reply" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;min-height:64px;resize:vertical;background:#fff"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+              <button onClick="{{ replyTicket }}" style="padding:9px 20px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Send reply</button>
+              <sc-if value="{{ hasTicketReplyHint }}" hint-placeholder-val=""><span style="font-size:11.5px;color:#647787;align-self:center">{{ ticketReplyHint }}</span></sc-if>
+            </div>
+          </div>
+          </sc-if>
         </div>
       </div>
       </sc-if>
@@ -1605,28 +1758,43 @@
 
   <!-- ===== REVOKE ACCESS MODAL ===== -->
   <sc-if value="{{ showRevoke }}" hint-placeholder-val="">
-  <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px">
-    <div style="width:460px;max-width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.32)">
+  <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+    <div style="width:520px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.32)">
       <div style="padding:20px 24px;border-bottom:1px solid #e3e8ea;display:flex;align-items:center;gap:12px">
-        <div style="width:38px;height:38px;border-radius:10px;background:#fef5f5;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">⦸</div>
-        <div style="flex:1"><div style="font-size:16px;font-weight:700;letter-spacing:-.2px">Revoke study access</div><div style="font-size:12px;color:#647787">A reason is required and written to the audit trail</div></div>
-        <button onClick="{{ closeRevoke }}" style="border:none;background:transparent;font-size:22px;color:#8b9aa6;cursor:pointer;line-height:1">×</button>
+        <div style="width:38px;height:38px;border-radius:10px;background:#fef5f5;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">⚠</div>
+        <div style="flex:1"><div style="font-size:16px;font-weight:700;letter-spacing:-.2px"><sc-if value="{{ revokeIsOne }}" hint-placeholder-val="">Revoke access for {{ revokeTarget.name }}?</sc-if><sc-if value="{{ revokeIsBulk }}" hint-placeholder-val="{{ true }}">Revoke access for several users</sc-if></div><div style="font-size:12px;color:#647787">A reason is required and written to the audit trail</div></div>
+        <button onClick="{{ closeRevoke }}" aria-label="Close" style="border:none;background:transparent;font-size:22px;color:#8b9aa6;cursor:pointer;line-height:1">×</button>
       </div>
-      <div style="padding:22px 24px;display:flex;flex-direction:column;gap:16px">
-        <div>
-          <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">User</label>
-          <select value="{{ revokeEmail }}" onChange="{{ setRevokeEmail }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;cursor:pointer">
-            <sc-for list="{{ revokeOptions }}" as="u" hint-placeholder-count="4"><option value="{{ u.email }}">{{ u.label }}</option></sc-for>
-          </select>
-        </div>
+      <div style="padding:18px 24px;display:flex;flex-direction:column;gap:14px;overflow-y:auto">
+        <sc-if value="{{ revokeIsOne }}" hint-placeholder-val="">
+          <div role="alert" style="background:#fef5f5;border:1px solid #f3d0d0;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;color:#7f1d1d">
+            <div style="font-weight:700">{{ revokeTarget.name }} · {{ revokeTarget.role }}</div>
+            <div class="mono" style="font-size:12px;color:#991b1b">{{ revokeTarget.email }} · sites {{ revokeTarget.sites }}</div>
+            <div style="margin-top:8px">This user loses access straight away: they are signed out and cannot sign in to any study of this organisation. Their past entries and signatures stay in the audit trail. An administrator can add them again later.</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ revokeIsBulk }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+              <input value="{{ revokeSearch }}" onInput="{{ setRevokeSearch }}" placeholder="Type a name, email, role or site…" aria-label="Search users" style="flex:1;border:1px solid #cfd8dc;border-radius:8px;padding:8px 10px;font-size:13px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#647787;cursor:pointer;white-space:nowrap"><input type="checkbox" checked="{{ revokeAllChecked }}" onChange="{{ toggleRevokeAll }}" style="width:15px;height:15px">All shown</label>
+            </div>
+            <div style="border:1px solid #e3e8ea;border-radius:10px;max-height:250px;overflow-y:auto">
+              <sc-for list="{{ revokeList }}" as="u" hint-placeholder-count="5"><label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #f0f3f4;cursor:pointer"><input type="checkbox" checked="{{ u.checked }}" onChange="{{ u.toggle }}" style="width:15px;height:15px;flex-shrink:0"><span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:600">{{ u.name }} <span style="font-weight:400;color:#8b9aa6;font-size:12px">· {{ u.role }}</span></span><span class="mono" style="display:block;font-size:11px;color:#8b9aa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.email }} · sites {{ u.sites }}</span></span></label></sc-for>
+              <sc-if value="{{ revokeNoUsers }}" hint-placeholder-val=""><div style="padding:16px;text-align:center;font-size:12.5px;color:#a3b0b8">No active users match.</div></sc-if>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:#647787;margin-top:6px">{{ revokeSelText }} · you cannot revoke yourself or a Client Admin unless you are one</div>
+          </div>
+          <div style="font-size:12px;color:#7f1d1d;background:#fef5f5;border-radius:8px;padding:9px 11px">Selected users lose access straight away and are emailed. Their past entries stay in the audit trail.</div>
+        </sc-if>
         <div>
           <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Reason for revocation <span style="color:#c0392b">*</span></label>
-          <textarea value="{{ revokeReason }}" onInput="{{ setRevokeReason }}" placeholder="e.g. Left the study team / role no longer required…" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;min-height:72px;resize:vertical"></textarea>
+          <textarea value="{{ revokeReason }}" onInput="{{ setRevokeReason }}" placeholder="e.g. Left the study team / role no longer required…" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;min-height:68px;resize:vertical"></textarea>
         </div>
       </div>
       <div style="padding:16px 24px;border-top:1px solid #e3e8ea;background:#fafbfb;display:flex;gap:10px;justify-content:flex-end">
         <button onClick="{{ closeRevoke }}" style="padding:9px 18px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:13px;font-weight:600;color:#647787;cursor:pointer">Cancel</button>
-        <button onClick="{{ revokeUser }}" style="padding:9px 20px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Revoke access</button>
+        <button onClick="{{ revokeUser }}" style="padding:9px 20px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:13px;font-weight:600;cursor:pointer">{{ revokeBtnLabel }}</button>
       </div>
     </div>
   </div>
@@ -1636,7 +1804,7 @@
   <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;z-index:70;padding:20px">
     <div style="width:600px;max-width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.32)">
       <div style="padding:20px 24px;border-bottom:1px solid #e3e8ea;display:flex;align-items:center;gap:12px">
-        <div style="{{ omPreviewStyle }}">{{ omPreviewLogo }}</div>
+        <sc-if value="{{ omImg }}" hint-placeholder-val=""><img src="{{ omImg }}" alt="" style="{{ omImgStyle }}"></sc-if><sc-if value="{{ omNoImg }}" hint-placeholder-val="{{ true }}"><div style="{{ omPreviewStyle }}">{{ omPreviewLogo }}</div></sc-if>
         <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;letter-spacing:-.2px"><sc-if value="{{ orgModalNew }}" hint-placeholder-val="{{ true }}">New client organisation</sc-if><sc-if value="{{ orgModalEdit }}" hint-placeholder-val="">Edit organisation</sc-if></div><div style="font-size:12px;color:#647787">Preview: users will see <span style="font-weight:700;color:#16202b">{{ omPreviewName }}</span></div></div>
         <button onClick="{{ closeOrgModal }}" aria-label="Close" style="border:none;background:transparent;font-size:22px;color:#8b9aa6;cursor:pointer;line-height:1">×</button>
       </div>
@@ -1644,6 +1812,29 @@
         <div style="grid-column:1 / -1"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Organisation name <span style="color:#c0392b">*</span></label><input value="{{ orgModal.name }}" onInput="{{ omName }}" placeholder="e.g. Nova Trials Pvt Ltd" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
         <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">EDC name (white-label)</label><input value="{{ orgModal.edcName }}" onInput="{{ omEdc }}" placeholder="e.g. NovaCapture" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
         <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Logo letters (1–2)</label><input value="{{ orgModal.logo }}" onInput="{{ omLogo }}" maxlength="2" placeholder="e.g. N" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div style="grid-column:1 / -1;border:1px dashed #cfd8dc;border-radius:10px;padding:12px 14px;background:#fafbfb">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="min-width:0"><div style="font-size:12px;font-weight:600">Logo image <span style="font-weight:400;color:#8b9aa6">· optional, replaces the letters</span></div><div style="font-size:11.5px;color:#8b9aa6;margin-top:2px">PNG, JPG, SVG or WebP up to 5 MB. Empty borders are trimmed and the logo is cropped to fit automatically.</div></div>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <label style="padding:7px 12px;border-radius:8px;border:1px solid #0f766e;background:#e6f4f2;color:#0f766e;font-size:12px;font-weight:700;cursor:pointer">{{ omLogoBtnLabel }}<input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" onChange="{{ onPickOrgLogo }}" style="display:none"></label>
+              <sc-if value="{{ omHasImg }}" hint-placeholder-val=""><button onClick="{{ removeOrgLogo }}" style="padding:7px 12px;border-radius:8px;border:1px solid #f3d0d0;background:#fff;color:#b91c1c;font-size:12px;font-weight:600;cursor:pointer">Remove</button></sc-if>
+            </div>
+          </div>
+          <sc-if value="{{ omHasImg }}" hint-placeholder-val="">
+            <div style="display:flex;gap:16px;margin-top:12px;align-items:flex-end;flex-wrap:wrap">
+              <div><div style="font-size:10.5px;font-weight:700;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px">Sidebar preview</div>
+                <div style="background:#0e1a1f;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:11px;width:230px;box-sizing:border-box"><img src="{{ omImg }}" alt="" style="{{ omImgStyle }}"><sc-if value="{{ omShowText }}" hint-placeholder-val="{{ true }}"><div style="min-width:0"><div style="color:#fff;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ omPreviewName }}</div><div style="font-size:10px;color:#93a7ad;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ orgModal.name }}</div></div></sc-if></div></div>
+              <div><div style="font-size:10.5px;font-weight:700;color:#8b9aa6;text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px">List preview</div>
+                <div style="border:1px solid #e3e8ea;border-radius:8px;padding:8px 10px;background:#fff;display:flex;gap:9px;align-items:center"><img src="{{ omImg }}" alt="" style="{{ omImgSmStyle }}"><span style="font-size:12.5px;font-weight:700">{{ omPreviewName }}</span></div></div>
+            </div>
+            <div style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;align-items:center">
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><span style="font-size:11.5px;font-weight:600;color:#647787;margin-right:2px">Shape</span><sc-for list="{{ omShapeChips }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.name }}</button></sc-for></div>
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><span style="font-size:11.5px;font-weight:600;color:#647787;margin-right:2px">Crop</span><sc-for list="{{ omFitChips }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.name }}</button></sc-for></div>
+            </div>
+            <div style="font-size:11px;color:#8b9aa6;margin-top:8px;line-height:1.45">{{ omCropNote }}</div>
+          </sc-if>
+          <sc-if value="{{ omHasLogoErr }}" hint-placeholder-val=""><div role="alert" style="font-size:12px;font-weight:600;color:#b91c1c;margin-top:8px">{{ omLogoErr }}</div></sc-if>
+        </div>
         <div style="grid-column:1 / -1"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Brand colour</label><div style="display:flex;gap:8px"><sc-for list="{{ orgColorChips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" aria-label="Brand colour {{ c.c }}" style="{{ c.style }}"></button></sc-for></div></div>
         <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Web address</label><input value="{{ orgModal.domain }}" onInput="{{ omDomain }}" placeholder="e.g. edc.novatrials.in" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
         <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Contact email</label><input value="{{ orgModal.contact }}" onInput="{{ omContact }}" placeholder="name@client.com" class="mono" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
@@ -1805,6 +1996,84 @@
   </div>
   </sc-if>
 
+  <!-- ===== CHANGE PASSWORD ===== -->
+  <sc-if value="{{ pwModalOpen }}" hint-placeholder-val="">
+  <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:120">
+    <div style="width:420px;max-width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.32)">
+      <div style="padding:18px 24px;border-bottom:1px solid #e3e8ea;display:flex;align-items:center;gap:12px">
+        <div style="flex:1"><div style="font-size:16px;font-weight:700">Change password</div><div style="font-size:12px;color:#647787">For {{ prof.username }} · the change is written to the audit trail</div></div>
+        <button onClick="{{ closePwModal }}" aria-label="Close" style="border:none;background:transparent;font-size:22px;color:#8b9aa6;cursor:pointer;line-height:1">×</button>
+      </div>
+      <div style="padding:18px 24px;display:flex;flex-direction:column;gap:12px">
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Current password</label><input type="password" value="{{ pwModal.cur }}" onInput="{{ pwCur }}" autocomplete="current-password" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">New password</label><input type="password" value="{{ pwModal.n1 }}" onInput="{{ pwN1 }}" autocomplete="new-password" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"><div style="{{ pwStrengthStyle }};margin-top:5px">{{ pwStrength }}</div></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Confirm new password</label><input type="password" value="{{ pwModal.n2 }}" onInput="{{ pwN2 }}" autocomplete="new-password" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <sc-if value="{{ pwHasErr }}" hint-placeholder-val=""><div role="alert" style="font-size:12.5px;font-weight:600;color:#b91c1c">{{ pwModal.err }}</div></sc-if>
+      </div>
+      <div style="padding:14px 24px;border-top:1px solid #e3e8ea;background:#fafbfb;display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closePwModal }}" style="padding:9px 18px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:13px;font-weight:600;color:#647787;cursor:pointer">Cancel</button>
+        <button onClick="{{ savePw }}" style="padding:9px 20px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Update password</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===== RAISE SUPPORT TICKET ===== -->
+  <sc-if value="{{ ticketModalOpen }}" hint-placeholder-val="">
+  <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:120">
+    <div style="width:560px;max-width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.32)">
+      <div style="padding:18px 24px;border-bottom:1px solid #e3e8ea;display:flex;align-items:center;gap:12px">
+        <div style="width:38px;height:38px;border-radius:10px;background:#e6f4f2;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:18px">🎫</div>
+        <div style="flex:1"><div style="font-size:16px;font-weight:700">Raise a support ticket</div><div style="font-size:12px;color:#647787">It starts as Open and gets a unique TKT number</div></div>
+        <button onClick="{{ closeTicketModal }}" aria-label="Close" style="border:none;background:transparent;font-size:22px;color:#8b9aa6;cursor:pointer;line-height:1">×</button>
+      </div>
+      <div style="padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px">
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Area</label><select value="{{ tm.area }}" onChange="{{ tmArea }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;cursor:pointer"><sc-for list="{{ tmAreas }}" as="c" hint-placeholder-count="6"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
+        <div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Priority</label><select value="{{ tm.priority }}" onChange="{{ tmPrio }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;cursor:pointer"><sc-for list="{{ tmPrios }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select><div style="font-size:11px;color:#8b9aa6;margin-top:4px">{{ tmSevHint }}</div></div>
+        <div style="grid-column:1 / -1"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Message <span style="color:#c0392b">*</span></label><textarea value="{{ tm.desc }}" onInput="{{ tmDesc }}" placeholder="e.g. Stratified run by Site returns 0 rows. Say what you did, what you expected and what you saw. Do not include patient-identifying data." style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;min-height:110px;resize:vertical"></textarea></div>
+        <div style="grid-column:1 / -1"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Short title <span style="font-weight:400;color:#8b9aa6">· optional, taken from the message if left empty</span></label><input value="{{ tm.subject }}" onInput="{{ tmSubject }}" style="width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 11px;font-size:13px;background:#fff"></div>
+        <div style="grid-column:1 / -1;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label style="padding:7px 12px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;color:#16202b;font-size:12px;font-weight:600;cursor:pointer">📎 Attach screenshot<input type="file" accept="image/*" onChange="{{ onPickTicketShot }}" style="display:none"></label>
+          <sc-if value="{{ tmHasShot }}" hint-placeholder-val=""><img src="{{ tm.shot }}" alt="Screenshot preview" style="height:44px;border:1px solid #e3e8ea;border-radius:6px"><button onClick="{{ removeTicketShot }}" style="border:none;background:transparent;color:#b91c1c;font-size:12px;font-weight:600;cursor:pointer">Remove</button></sc-if>
+        </div>
+        <div style="grid-column:1 / -1;font-size:11.5px;color:#647787;background:#f4f6f7;border-radius:8px;padding:8px 10px;line-height:1.5">{{ tmRouteNote }}<br>Attached automatically: {{ tmCtx }}</div>
+        <sc-if value="{{ tmHasErr }}" hint-placeholder-val=""><div role="alert" style="grid-column:1 / -1;font-size:12.5px;font-weight:600;color:#b91c1c">{{ tm.err }}</div></sc-if>
+      </div>
+      <div style="padding:14px 24px;border-top:1px solid #e3e8ea;background:#fafbfb;display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closeTicketModal }}" style="padding:9px 18px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:13px;font-weight:600;color:#647787;cursor:pointer">Cancel</button>
+        <button onClick="{{ submitTicket }}" style="padding:9px 20px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:13px;font-weight:600;cursor:pointer">Submit ticket</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===== BULK QUERY CONFIRM ===== -->
+  <sc-if value="{{ qBulkConfirmOpen }}" hint-placeholder-val="">
+  <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:120">
+    <div style="width:440px;max-width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.32)">
+      <div style="padding:20px 24px">
+        <div style="font-size:16px;font-weight:700">{{ qBulkTitle }}</div>
+        <div class="mono" style="font-size:12px;color:#0f766e;margin-top:8px;line-height:1.5;max-height:90px;overflow-y:auto">{{ qBulkIds }}</div>
+        <div style="font-size:12.5px;color:#647787;margin-top:8px">{{ qBulkMsgText }}</div>
+        <sc-if value="{{ qBulkHasSkip }}" hint-placeholder-val=""><div style="font-size:12.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-top:10px">{{ qBulkSkipText }}</div></sc-if>
+        <div style="font-size:12px;color:#8b9aa6;margin-top:10px">Each query gets its own audit-trail entry and notification.</div>
+      </div>
+      <div style="padding:14px 24px;border-top:1px solid #e3e8ea;background:#fafbfb;display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ cancelQBulk }}" style="padding:9px 18px;border-radius:8px;border:1px solid #cfd8dc;background:#fff;font-size:13px;font-weight:600;color:#647787;cursor:pointer">Back</button>
+        <button onClick="{{ doQBulk }}" style="padding:9px 20px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-size:13px;font-weight:600;cursor:pointer">{{ qBulkGoLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===== SESSION TIMEOUT WARNING ===== -->
+  <sc-if value="{{ sessionWarn }}" hint-placeholder-val="">
+    <div role="alert" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:140;background:#7f1d1d;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:13px">
+      <span>Your session ends in <b class="mono">{{ sessionLeftText }}</b> because there has been no activity.</span>
+      <button onClick="{{ staySignedIn }}" style="padding:6px 12px;border-radius:7px;border:none;background:#fff;color:#7f1d1d;font-size:12.5px;font-weight:700;cursor:pointer">Stay signed in</button>
+    </div>
+  </sc-if>
+
   <!-- ===== RESET CONFIRM ===== -->
   <sc-if value="{{ confirmReset }}" hint-placeholder-val="">
   <div style="position:fixed;inset:0;background:rgba(14,26,31,.55);display:flex;align-items:center;justify-content:center;z-index:120;padding:20px">
@@ -1909,7 +2178,18 @@ class Component extends DCLogic {
     reportView: 'raw',
     auditSearch: '',
     qSeq: 9,
-    seedPatches: ['skip1','env1','org1'],
+    seedPatches: ['skip1','env1','org1','tick1','tick2'],
+    tickets: null,
+    tSeq: 2,
+    picker: null,
+    qSel: {},
+    qCol: {},
+    auditCol: {},
+    revokeMode: 'bulk',
+    revokeSel: {},
+    pwModal: { open:false },
+    ticketModal: { open:false },
+    ticketFilter: 'Active',
     orgs: [],
     currentOrgId: 'org-acme',
     orgModal: { open:false },
@@ -2155,12 +2435,12 @@ class Component extends DCLogic {
   };
 
   _navAllowed(){ const r=this.state.currentRole; const all=['dashboard','builder','entry','queries','audit','reports','users','sites','outbox'];
-    if(r==='Platform Admin') return [...all,'clients','org'];
-    if(r==='Client Admin') return ['dashboard','entry','queries','audit','reports','users','sites','org','outbox'];
-    if(r==='Data Manager') return all;
-    if(r==='Builder') return all;
-    if(r==='Study Administrator') return ['dashboard','entry','queries','audit','reports','users','sites','outbox'];
-    return ['dashboard','entry','queries','reports','outbox']; }
+    if(r==='Platform Admin') return ['dashboard','audit','reports','users','sites','org','clients','outbox','support'];
+    if(r==='Client Admin') return ['dashboard','entry','queries','audit','reports','users','sites','org','outbox','support'];
+    if(r==='Data Manager') return [...all,'support'];
+    if(r==='Builder') return [...all,'support'];
+    if(r==='Study Administrator') return ['dashboard','entry','queries','audit','reports','users','sites','outbox','support'];
+    return ['dashboard','entry','queries','reports','outbox','support']; }
   _routeOk(rt){ return this._navAllowed().includes(rt)?rt:'dashboard'; }
   _uatTester(){ return this.state.environment!=='live'&&['Builder','Data Manager'].includes(this.state.currentRole); }
   has(sub, role){ if(!role&&this._uatTester()&&/^(add \/ register|enter new data|edit \/ correct|answer \/ close|upload|enter missing)/i.test(String(sub))) return true; role=role||this.state.currentRole; const row=this.PRIVS.find(p=>p.p.toLowerCase().includes(sub.toLowerCase())); return row?row.r.includes(role):false; }
@@ -2338,17 +2618,22 @@ class Component extends DCLogic {
     this._email([u],'Your EDC account is ready','Hello '+u.name+',\n\nYou have been added to the EDC as '+u.role+' (sites: '+u.sites+'; environments: '+u.envs.map(e=>this.ENV_NAME[e]).join(', ')+').\n\nUsername: '+uname+'\nEmail: '+em+'\nTemporary password: '+tp+'\n\nSign in with these details. You will be asked to set your own password on first sign-in.\n\nRegards,\n'+this._meName()+this._sig(),'invite');
     this._toast('User created · invitation emailed (see EDC notifications).');
   };
-  openRevoke=()=>this.setState({showRevoke:true,revokeEmail:(this.state.users.find(u=>u.status==='Active')||{}).email||'',revokeReason:''});
+  openRevoke=()=>this.setState({showRevoke:true,revokeMode:'bulk',revokeSel:{},revokeSearch:'',revokeReason:''});
   closeRevoke=()=>this.setState({showRevoke:false});
   setRevokeEmail=(e)=>this.setState({revokeEmail:e.target.value});
   setRevokeReason=(e)=>this.setState({revokeReason:e.target.value});
-  revokeUser=()=>{ if(!this.state.revokeReason.trim()){ this._toast('A reason for revocation is required.'); return; }
-    const u=this.state.users.find(x=>x.email===this.state.revokeEmail); if(!u) return;
-    if(u.email===this.state.currentUser){ this._toast('You cannot revoke your own access.'); return; }
-    const users=this.state.users.map(x=>x.email===u.email?{...x,status:'Revoked',revokeReason:this.state.revokeReason}:x); this.setState({users,showRevoke:false});
-    this._log([{env:'*',action:'Access revoked',target:'User: '+(u.username||u.email),field:'Status',oldVal:u.status,newVal:'Revoked',reason:this.state.revokeReason}]);
-    this._email([u],'Your EDC access has been revoked','Hello '+u.name+',\n\nYour access to the EDC was revoked by '+this._meName()+'.\nReason: '+this.state.revokeReason+'\n\nContact your Study Administrator if you think this is a mistake.'+this._sig(),'access');
-    this._toast('Access revoked for '+u.name+'.'); };
+  revokeUser=()=>{
+    const reason=String(this.state.revokeReason||'').trim(); if(!reason){ this._toast('A reason for revocation is required.'); return; }
+    const oneMode=this.state.revokeMode==='one'; const sel=this.state.revokeSel||{};
+    const emails=oneMode?[this.state.revokeEmail]:Object.keys(sel).filter(k=>sel[k]);
+    const targets=this._orgUsers().filter(u=>emails.includes(u.email)&&u.status!=='Revoked'&&u.email!==this.state.currentUser&&this._canRevokeU(u));
+    if(emails.includes(this.state.currentUser)&&!targets.length){ this._toast('You cannot revoke your own access.'); return; }
+    if(!targets.length){ this._toast('Select at least one user to revoke.'); return; }
+    const set={}; targets.forEach(u=>{ set[u.email]=1; });
+    this.setState(s=>({users:s.users.map(x=>set[x.email]?{...x,status:'Revoked',revokeReason:reason}:x),showRevoke:false,revokeSel:{}}));
+    this._log(targets.map(u=>({env:'*',action:'Access revoked',target:'User: '+(u.username||u.email),field:'Status',oldVal:u.status,newVal:'Revoked',reason})));
+    targets.forEach(u=>this._email([u],'Your EDC access has been revoked','Hello '+u.name+',\n\nYour access to the EDC was revoked by '+this._meName()+'.\nReason: '+reason+'\n\nContact your Study Administrator if you think this is a mistake.'+this._sig(),'access'));
+    this._toast(targets.length===1?('Access revoked for '+targets[0].name+'.'):('Access revoked for '+targets.length+' users.')); };
   toggleStudyFeature(k){ return ()=>{ const sid=this.state.currentStudyId; const cur=this.state.studyFeatures[sid]||{}; this.setState({studyFeatures:{...this.state.studyFeatures,[sid]:{...cur,[k]:!cur[k]}}}); }; }
 
   // ---- C6: subjects ----
@@ -2439,24 +2724,28 @@ class Component extends DCLogic {
   // =====================================================================
   // TEST MODE — persistence, login, simulated email, real data capture
   // =====================================================================
-  PERSIST=['studies','structure','formFields','formMeta','studyEnv','studyFeatures','subjects','queries','audit','users','fieldStatus','crfData','outbox','qSeq','currentUser','currentRole','currentStudyId','currentSubjectId','currentSiteId','entryFormId','environment','timeZone','route','seedPatches','designs','siteRegistry','orgs','currentOrgId'];
+  PERSIST=['studies','structure','formFields','formMeta','studyEnv','studyFeatures','subjects','queries','audit','users','fieldStatus','crfData','outbox','qSeq','currentUser','currentRole','currentStudyId','currentSubjectId','currentSiteId','entryFormId','environment','timeZone','route','seedPatches','designs','siteRegistry','orgs','currentOrgId','tickets','tSeq'];
   STORE_KEY='edcentra-testmode-v1';
   componentDidMount(){
     this._seedD=this._seedDesigns(this.state);
     if(!(this.state.orgs&&this.state.orgs.length)) this.state.orgs=this.SEED_ORGS.map(o=>({...o}));
+    if(!Array.isArray(this.state.tickets)) this.state.tickets=this._seedTickets();
     try{ this._initial=JSON.parse(JSON.stringify({...this._pick(this.state),designs:this._seedD})); }catch(_){ this._initial=null; }
     this._seedFF=this._initial?this._initial.formFields:{};
     let saved=null, ok=true;
     try{ const ls=window.localStorage; const t='__edc_t'; ls.setItem(t,'1'); ls.removeItem(t); const raw=ls.getItem(this.STORE_KEY); if(raw) saved=JSON.parse(raw); }catch(_){ ok=false; saved=null; }
     const base={_loaded:true,storeOk:ok};
     if(saved&&typeof saved==='object'){ try{ saved=this._migrate(saved); }catch(_){} this.setState({...saved,...base}); } else this.setState({...base,designs:this._seedD});
+    this._bindActivity();
+    if(saved&&saved.currentUser&&this._sessLeft()<=0) setTimeout(()=>{ if(this.state.currentUser) this._timeoutLogout(); },0);
   }
   componentDidUpdate(){
     if(!this.state._loaded||!this.state.storeOk) return;
+    const refs=this.PERSIST.map(k=>this.state[k]); if(this._pRefs&&refs.every((v,i)=>v===this._pRefs[i])) return; this._pRefs=refs;
     clearTimeout(this._saveT);
     this._saveT=setTimeout(()=>{ try{ window.localStorage.setItem(this.STORE_KEY,JSON.stringify(this._pick(this.state))); }catch(_){ if(this.state.storeOk) this.setState({storeOk:false}); } },250);
   }
-  componentWillUnmount(){ clearTimeout(this._saveT); clearTimeout(this._toastT); clearTimeout(this._panelT); }
+  componentWillUnmount(){ this._unbindActivity(); clearTimeout(this._saveT); clearTimeout(this._toastT); clearTimeout(this._panelT); }
   _pick(s){ const o={}; this.PERSIST.forEach(k=>{ o[k]=s[k]; }); return o; }
   resetTestData=()=>{
     try{ window.localStorage.removeItem(this.STORE_KEY); }catch(_){}
@@ -2508,7 +2797,7 @@ class Component extends DCLogic {
   _findLoginUser(id){ const em=String(id||'').trim().toLowerCase(); if(!em) return null; return this.state.users.find(x=>x.email.toLowerCase()===em||String(x.username||this._genUsername(x.name.split(' ')[0]||'',x.name.split(' ').slice(1).join(' '))).toLowerCase()===em)||null; }
   doLogin=()=>{
     const L=this.state.login; const u=this._findLoginUser(L.email);
-    if(!u||this._pwOf(u)!==L.pw){ this.setState({login:{...L,err:'Email/username or password is incorrect.'}}); return; }
+    if(!u||this._pwOf(u)!==L.pw){ if(u){ const n=this._now(); this.setState(s=>({users:s.users.map(x=>x.email===u.email?{...x,failedCount:(x.failedCount||0)+1,lastFailed:n.short}:x)})); this._log([{action:'Failed sign-in',target:'User: '+(u.username||u.email),newVal:'Rejected',reason:'Incorrect password',study:'*',env:'*',org:this._uOrg(u)||this._curOrgId()}]); } this.setState({login:{...L,err:'Email/username or password is incorrect.'}}); return; }
     if(u.status==='Revoked'||u.status==='Locked'){ this.setState({login:{...L,err:'This account is '+u.status.toLowerCase()+'. Contact your Study Administrator.'}}); return; }
     const uo=this._orgs().find(o=>o.id===this._uOrg(u)); if(uo&&uo.status==='Suspended'){ this.setState({login:{...L,err:uo.name+'\'s EDC access is suspended. Contact your EDC provider.'}}); return; }
     if(u.mustChange){ this.setState({login:{...L,step:'change',err:'',info:'First sign-in with a temporary password: choose your own password.'}}); return; }
@@ -2524,11 +2813,13 @@ class Component extends DCLogic {
   };
   _signIn(u,why){
     const n=this._now();
-    const users=this.state.users.map(x=>x.email===u.email?{...x,status:x.status==='Pending'?'Active':x.status,last:n.short}:x);
+    const users=this.state.users.map(x=>x.email===u.email?{...x,status:x.status==='Pending'?'Active':x.status,prevLogin:(x.last&&x.last!=='—')?x.last:'',last:n.short,failedSince:x.failedCount||0,lastFailedSeen:x.lastFailed||'',failedCount:0}:x);
+    this._touchSession();
     const route=u.role==='Builder'?'builder':(u.role==='Platform Admin'?'clients':(u.role==='Study Administrator'?'users':'dashboard'));
     const oid=u.role==='Platform Admin'?(this.state.currentOrgId||(this._orgs()[0]||{}).id):this._uOrg(u); const os=this._orgSwitchState(oid);
     this.setState({...os,...this._envSwitchState(this._prefEnv(u),os.currentStudyId),users,currentUser:u.email,currentRole:u.role,route,login:{email:'',pw:'',err:'',step:'login',newPw:'',newPw2:'',info:''},entryDraft:null,entryReason:'',entryMsg:'',showProfile:false},
       ()=>this._log([{action:'User login',target:'Session',newVal:'Authenticated',reason:why||'—',study:'*'}]));
+    this.setState({picker:null,qSel:{},sessionWarn:false});
   };
   forgotPw=()=>{
     const L=this.state.login; const u=this._findLoginUser(L.email);
@@ -2538,7 +2829,7 @@ class Component extends DCLogic {
     this.setState({users,login:{...L,pw:'',err:'',info:'A temporary password was emailed to '+u.email+'. In test mode, sign in as an administrator (e.g. a.morales@sponsor.io) and open EDC notifications to read it.'}});
     this._email([u],'Password reset: your temporary password','Hello '+u.name+',\n\nA password reset was requested for your EDC account.\n\nUsername: '+(u.username||u.email)+'\nTemporary password: '+tp+'\n\nSign in with this temporary password. You will be asked to choose a new one.\nIf you did not request this, contact your Study Administrator.'+this._sig(),'reset');
   };
-  logout=()=>{ this._log([{action:'User logout',target:'Session',newVal:'Signed out',study:'*'}]); this.setState({currentUser:null,showProfile:false,entryDraft:null,entryReason:'',entryMsg:''}); };
+  logout=()=>{ this._log([{action:'User logout',target:'Session',newVal:'Signed out',study:'*'}]); this.setState({currentUser:null,showProfile:false,picker:null,sessionWarn:false,pwModal:{open:false},ticketModal:{open:false},entryDraft:null,entryReason:'',entryMsg:''}); };
   adminResetPw(email){ return ()=>{
     const u=this.state.users.find(x=>x.email===email); if(!u) return; const tp=this._tempPw();
     this.setState({users:this.state.users.map(x=>x.email===email?{...x,password:tp,mustChange:true}:x)});
@@ -2700,7 +2991,7 @@ class Component extends DCLogic {
   };
 
   // ---- queries (shared actions) ----
-  _qUpdate(qid,fn){ this.setState({queries:this.state.queries.map(q=>q.id===qid?fn(q):q)}); }
+  _qUpdate(qid,fn){ this.setState(s=>({queries:s.queries.map(q=>q.id===qid?fn(q):q)})); }
   _answerQ(qid,msg){
     const q=this.state.queries.find(x=>x.id===qid); if(!q||!String(msg||'').trim()) return false; const n=this._now(); const me=this._me();
     const auto=q.requiresManualClose===false;
@@ -2774,6 +3065,8 @@ class Component extends DCLogic {
     let x=this._migrateSkip(sv); const done=Array.isArray(x.seedPatches)?x.seedPatches:[];
     if(!done.includes('env1')){ const initReg=(this._initial&&this._initial.siteRegistry)||{}; const reg={...(x.siteRegistry||{})}; (x.studies||[]).forEach(st=>{ if(!reg[st.id]&&initReg[st.id]) reg[st.id]=initReg[st.id]; }); x={...x,designs:(x.designs&&Object.keys(x.designs).length)?x.designs:this._seedDesigns(x),siteRegistry:reg,seedPatches:[...done,'env1']}; }
     if(!(Array.isArray(x.seedPatches)?x.seedPatches:[]).includes('org1')){ const users=(x.users||[]).map(u=>u.role==='Super Admin'?{...u,role:'Platform Admin'}:u); this.SEED_ORG_USERS.forEach(su=>{ if(!users.some(u=>u.email===su.email)) users.push({...su}); }); x={...x,users,orgs:(x.orgs&&x.orgs.length)?x.orgs:this.SEED_ORGS.map(o=>({...o})),currentOrgId:x.currentOrgId||'org-acme',currentRole:x.currentRole==='Super Admin'?'Platform Admin':x.currentRole,seedPatches:[...(Array.isArray(x.seedPatches)?x.seedPatches:[]),'org1']}; }
+    if(!(Array.isArray(x.seedPatches)?x.seedPatches:[]).includes('tick1')){ x={...x,tickets:Array.isArray(x.tickets)?x.tickets:this._seedTickets(),tSeq:Math.max(x.tSeq||0,2),seedPatches:[...(Array.isArray(x.seedPatches)?x.seedPatches:[]),'tick1']}; }
+    if(!(Array.isArray(x.seedPatches)?x.seedPatches:[]).includes('tick2')){ x={...x,tickets:(x.tickets||[]).map(t=>this._normTicket(t)),seedPatches:[...(Array.isArray(x.seedPatches)?x.seedPatches:[]),'tick2']}; }
     return x;
   }
   _migrateSkip(sv){
@@ -2924,7 +3217,7 @@ class Component extends DCLogic {
   _orgSwitchState(oid){ const st=(this.state.studies||[]).filter(s=>this._sOrg(s)===oid); const sid=st[0]?st[0].id:''; const env=this.state.environment; const sl=this.state.subjects[sid+(env==='live'?'':'@'+env)]||[]; const v=(this.state.structure[sid]||[])[0]; const f=v&&v.forms[0]; return {currentOrgId:oid,currentStudyId:sid,currentSubjectId:sl[0]?sl[0].id:'',currentSiteId:'All',entryFormId:null,entryDraft:null,selectedQueryId:null,selectedVisitId:v?v.id:undefined,selectedFormId:f?f.id:undefined,selectedFieldId:undefined,fieldPanel:{...this.state.fieldPanel,open:false}}; }
   setCurrentOrg=(e)=>{ if(!this._isPA()) return; this.setState(this._orgSwitchState(e.target.value)); };
   openOrgWorkspace(id){ return ()=>{ if(!this._isPA()) return; this.setState({...this._orgSwitchState(id),route:'dashboard'}); }; }
-  openOrgModal(id){ return ()=>{ const o=id?this._orgs().find(x=>x.id===id):null; if(!o&&!this._isPA()) return; this.setState({orgModal:{open:true,edit:!!o,id:o?o.id:'',name:o?o.name:'',edcName:o?o.edcName:'',logo:o?o.logo:'',color:o?o.color:'#1d4ed8',domain:o?(o.domain||''):'',contact:o?(o.contact||''):'',plan:o?(o.plan||'Per study'):'Per study',adminFirst:'',adminLast:'',adminEmail:'',err:''}}); }; }
+  openOrgModal(id){ return ()=>{ const o=id?this._orgs().find(x=>x.id===id):null; if(!o&&!this._isPA()) return; this.setState({orgModal:{open:true,edit:!!o,id:o?o.id:'',name:o?o.name:'',edcName:o?o.edcName:'',logo:o?o.logo:'',logoImg:o?(o.logoImg||''):'',logoWide:o?!!o.logoWide:false,logoSrc:o?(o.logoSrc||o.logoImg||''):'',logoSrcW:o?(o.logoSrcW||(o.logoWide?380:136)):0,logoSrcH:o?(o.logoSrcH||(o.logoWide?80:136)):0,logoBg:o?(o.logoBg||null):null,logoShape:o?(o.logoShape||'auto'):'auto',logoFit:o?(o.logoFit||'fit'):'fit',logoErr:'',color:o?o.color:'#1d4ed8',domain:o?(o.domain||''):'',contact:o?(o.contact||''):'',plan:o?(o.plan||'Per study'):'Per study',adminFirst:'',adminLast:'',adminEmail:'',err:''}}); }; }
   closeOrgModal=()=>this.setState({orgModal:{...this.state.orgModal,open:false}});
   setOrgModal(k){ return (e)=>this.setState({orgModal:{...this.state.orgModal,[k]:e.target.value,err:''}}); }
   pickOrgColor(c){ return ()=>this.setState({orgModal:{...this.state.orgModal,color:c}}); }
@@ -2934,7 +3227,7 @@ class Component extends DCLogic {
     const name=String(M.name||'').trim(); const edc=String(M.edcName||'').trim()||name;
     if(!name){ this.setState({orgModal:{...M,err:'Organisation name is required.'}}); return; }
     const logo=(String(M.logo||'').trim()||edc.charAt(0)||'E').slice(0,2);
-    const rec={name,edcName:edc,logo,color:M.color||'#1d4ed8',domain:String(M.domain||'').trim(),contact:String(M.contact||'').trim(),plan:M.plan||'Per study'};
+    const rec={name,edcName:edc,logo,logoImg:M.logoImg||'',logoWide:!!(M.logoImg&&M.logoWide),logoSrc:M.logoImg?(M.logoSrc||''):'',logoSrcW:M.logoSrcW||0,logoSrcH:M.logoSrcH||0,logoBg:M.logoBg||null,logoShape:M.logoShape||'auto',logoFit:M.logoFit||'fit',color:M.color||'#1d4ed8',domain:String(M.domain||'').trim(),contact:String(M.contact||'').trim(),plan:M.plan||'Per study'};
     const n=this._now();
     if(M.edit){
       const orgs=this._orgs().map(o=>o.id===M.id?{...o,...rec}:o);
@@ -2961,9 +3254,228 @@ class Component extends DCLogic {
     this._toast(o.name+' is now '+status.toLowerCase()+'.'+(status==='Suspended'?' Its users cannot sign in.':''));
   }; }
 
+  // ===== v9: session timeout, profile, password, support tickets, pickers, filters, bulk actions, logo upload =====
+  SESSION_MS=15*60*1000;
+  ACT_KEY='edcentra-lastact-v1';
+  SUPPORT_EMAIL='support@blankfil.com';
+  _seedTickets(){ const d=86400000, now=Date.now(); const f=(ms)=>{ const x=new Date(ms); return String(x.getDate()).padStart(2,'0')+' '+this.MON[x.getMonth()]+' '+x.getFullYear()+' '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'); };
+    return [
+      {id:'TKT-0002',org:'org-acme',orgName:'Acme Clinical Research',study:'ONCO-2741',env:'live',screen:'Users & Roles',browser:'Chrome on Windows',by:'p.nair@acmeclinical.com',byName:'Priya Nair',byRole:'Client Admin',category:'Login / access',severity:'Low',subject:'New site coordinator did not receive the invitation email',desc:'We added a CRC for site 107 yesterday but she says the invitation email never arrived. Can you check whether it was sent and resend it?',shot:'',status:'Waiting on customer',created:f(now-2*d),createdMs:now-2*d,updated:f(now-1*d),updatedMs:now-1*d,assignee:'Platform Admin',
+        thread:[{who:'Platform Admin',role:'Support · Platform Admin',when:f(now-1*d),msg:'The invitation was sent at 16:20 and delivered. It may be in her spam folder. Could you ask her to check and confirm?',staff:true}]},
+      {id:'TKT-0001',org:'org-acme',orgName:'Acme Clinical Research',study:'ONCO-2741',env:'live',screen:'Data Entry',browser:'Edge on Windows',by:'s.kim@site104.org',byName:'Sarah Kim',byRole:'CRC',category:'Data entry',severity:'Medium',subject:'Partial date (UNK-MAR-2024) is rejected on the Medical History form',desc:'Steps: open subject 104-003 > Screening > Medical History > Onset date. Typing UN-MAR-2024 shows "Invalid date". The protocol allows partial dates for medical history.',shot:'',status:'In progress',created:f(now-4*d),createdMs:now-4*d,updated:f(now-3*d),updatedMs:now-3*d,assignee:'Aisha Morales',
+        thread:[{who:'Aisha Morales',role:'Support · Study Administrator',when:f(now-3*d),msg:'Thanks Sarah, we can reproduce this. The fix is being tested in UAT and should reach Live this week.',staff:true}]}
+    ]; }
+
+  // ---- session / activity ----
+  _bindActivity(){
+    this._lastAct=Date.now();
+    try{ const la=+(window.localStorage.getItem(this.ACT_KEY)||0); if(la) this._lastAct=la; }catch(_){}
+    this._onAct=()=>{ this._lastAct=Date.now(); if(!this._actSaveT){ this._actSaveT=setTimeout(()=>{ this._actSaveT=null; try{ window.localStorage.setItem(this.ACT_KEY,String(this._lastAct)); }catch(_){} },3000); } if(this.state.sessionWarn) this.setState({sessionWarn:false}); };
+    this._actEvents=['mousedown','mousemove','keydown','wheel','scroll','touchstart'];
+    try{ this._actEvents.forEach(ev=>window.addEventListener(ev,this._onAct,{passive:true,capture:true})); }catch(_){}
+    clearInterval(this._sessT); this._sessT=setInterval(this._sessTick,1000);
+  }
+  _unbindActivity(){ clearInterval(this._sessT); clearTimeout(this._actSaveT); try{ (this._actEvents||[]).forEach(ev=>window.removeEventListener(ev,this._onAct,{capture:true})); }catch(_){} }
+  _touchSession(){ this._lastAct=Date.now(); try{ window.localStorage.setItem(this.ACT_KEY,String(this._lastAct)); }catch(_){} }
+  _sessLeft(){ return Math.max(0,this.SESSION_MS-(Date.now()-(this._lastAct||Date.now()))); }
+  _mmss(ms){ const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  _sessTick=()=>{
+    if(!this.state._loaded||!this.state.currentUser) return;
+    const left=this._sessLeft();
+    if(left<=0){ this._timeoutLogout(); return; }
+    const warn=left<=60000;
+    if(warn!==!!this.state.sessionWarn||this.state.showProfile||warn) this.setState({sessionWarn:warn,tick:Date.now()});
+  };
+  _timeoutLogout(){
+    this._log([{action:'Session timed out',target:'Session',newVal:'Signed out',reason:'15 minutes without activity',study:'*',env:'*'}]);
+    this.setState({currentUser:null,showProfile:false,sessionWarn:false,picker:null,entryDraft:null,entryReason:'',entryMsg:'',pwModal:{open:false},ticketModal:{open:false},
+      login:{email:'',pw:'',err:'',step:'login',newPw:'',newPw2:'',info:'You were signed out after 15 minutes of inactivity. Sign in again to continue.'}});
+  }
+  staySignedIn=()=>{ this._touchSession(); this.setState({sessionWarn:false}); };
+
+  // ---- change password ----
+  openPwModal=()=>this.setState({showProfile:false,pwModal:{open:true,cur:'',n1:'',n2:'',err:''}});
+  closePwModal=()=>this.setState({pwModal:{open:false}});
+  setPwField(k){ return (e)=>this.setState({pwModal:{...this.state.pwModal,[k]:e.target.value,err:''}}); }
+  savePw=()=>{
+    const P=this.state.pwModal||{}; const me=this._me(); if(!me) return;
+    const err=(m)=>this.setState({pwModal:{...P,err:m}});
+    if(String(P.cur||'')!==this._pwOf(me)) return err('Your current password is incorrect.');
+    const n1=String(P.n1||'');
+    if(n1.length<8) return err('The new password must be at least 8 characters.');
+    if(!/[A-Za-z]/.test(n1)||!/\d/.test(n1)) return err('Use letters and at least one number.');
+    if(n1!==String(P.n2||'')) return err('The two new passwords do not match.');
+    if(n1===P.cur) return err('The new password must be different from the current one.');
+    const n=this._now();
+    this.setState(s=>({users:s.users.map(x=>x.email===me.email?{...x,password:n1,mustChange:false,pwChanged:n.short}:x),pwModal:{open:false}}));
+    this._log([{action:'Password changed',target:'User: '+(me.username||me.email),field:'Password',oldVal:'••••••',newVal:'Updated',reason:'Changed by the user',study:'*',env:'*'}]);
+    this._email([me],'Your EDC password was changed','Hello '+me.name+',\n\nThe password for your EDC account was changed on '+n.short+'.\n\nIf you did not do this, contact '+this.SUPPORT_EMAIL+' straight away.'+this._sig(),'reset');
+    this._toast('Password changed. Use the new password next time you sign in.');
+  };
+
+  // ---- support tickets (v10: admin desk, forwarding, Open → In progress → Resolved) ----
+  TICKET_AREAS=['Login / access','Dashboard','Study Builder','Data Entry','Queries','Reports / exports','Users & Roles','Sites','Audit trail','Other'];
+  TICKET_PRIO=['Low','Medium','High'];
+  TICKET_STATUS=['Open','In progress','Resolved'];
+  _normTicket(t){ const st={'Waiting on customer':'In progress','Closed':'Resolved'}[t.status]||t.status; const pr=t.priority||({Critical:'High'}[t.severity]||t.severity||'Medium');
+    return {...t,id:String(t.id||'').replace(/^TCK-/,'TKT-'),status:this.TICKET_STATUS.includes(st)?st:'Open',priority:this.TICKET_PRIO.includes(pr)?pr:'Medium',area:t.area||({'Data entry':'Data Entry','Study build':'Study Builder'}[t.category]||t.category||'Other'),forwarded:t.forwarded!==undefined?!!t.forwarded:t.byRole==='Client Admin'}; }
+  _isTicketAdminU(u){ return !!u&&(u.role==='Platform Admin'||u.role==='Client Admin'||u.role==='Study Administrator'||!!u.ticketAdmin); }
+  _userStudies(u){ const all=this._orgStudies(this._uOrg(u)).map(s=>s.id); return Array.isArray(u.studies)&&u.studies.length?all.filter(id=>u.studies.includes(id)):all; }
+  _ticketsVisible(){ const me=this._me(); const all=(this.state.tickets||[]).map(t=>this._normTicket(t)); if(!me) return [];
+    if(me.role==='Platform Admin') return all.filter(t=>t.forwarded);
+    if(me.role==='Client Admin') return all.filter(t=>t.org===this._uOrg(me));
+    if(me.role==='Study Administrator'||me.ticketAdmin){ const ss=this._userStudies(me); return all.filter(t=>t.by===me.email||(t.org===this._uOrg(me)&&ss.includes(t.study))); }
+    return all.filter(t=>t.by===me.email); }
+  _canAdminTicket(t){ const me=this._me(); if(!me||!t) return false; if(me.role==='Platform Admin') return !!t.forwarded; if(!this._isTicketAdminU(me)) return false; return this._ticketsVisible().some(x=>x.id===t.id); }
+  _ticketAdmins(t){ const org=(this.state.users||[]).filter(u=>u.status!=='Revoked'&&this._uOrg(u)===t.org&&u.email!==undefined&&(u.role==='Client Admin'||((u.role==='Study Administrator'||u.ticketAdmin)&&this._userStudies(u).includes(t.study)))); return t.forwarded?[...org,...this._paUsers()]:org; }
+  _paUsers(){ return (this.state.users||[]).filter(u=>u.role==='Platform Admin'&&u.status!=='Revoked'); }
+  _browser(){ try{ const ua=navigator.userAgent; const b=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Browser'; const o=/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'macOS':/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Linux/.test(ua)?'Linux':''; return b+(o?' on '+o:''); }catch(_){ return '—'; } }
+  openSupport=()=>{ const r=this._routeOk(this.state.route); this.setState({route:'support',showProfile:false,lastScreen:r==='support'?(this.state.lastScreen||''):r,ticketFilter:'Active'}); };
+  openTicketModal=()=>{ const me=this._me(); if(!me||me.role==='Platform Admin') return; const r=this._routeOk(this.state.route); const scr=r==='support'?(this.state.lastScreen||'dashboard'):r;
+    const areaOf={dashboard:'Dashboard',builder:'Study Builder',entry:'Data Entry',queries:'Queries',reports:'Reports / exports',users:'Users & Roles',sites:'Sites',audit:'Audit trail'};
+    this.setState({showProfile:false,ticketModal:{open:true,area:areaOf[scr]||'Other',priority:'Medium',subject:'',desc:'',shot:'',err:'',screen:scr}}); };
+  closeTicketModal=()=>this.setState({ticketModal:{open:false}});
+  setTicketField(k){ return (e)=>this.setState({ticketModal:{...this.state.ticketModal,[k]:e.target.value,err:''}}); }
+  _shrinkImage(file,max,cb){ const rd=new FileReader(); rd.onload=()=>{ const img=new Image(); img.onload=()=>{ try{ const k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k)); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',0.8)); }catch(_){ cb(''); } }; img.onerror=()=>cb(''); img.src=rd.result; }; rd.onerror=()=>cb(''); rd.readAsDataURL(file); }
+  onPickTicketShot=(e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; if(!/^image\//.test(f.type)){ this.setState({ticketModal:{...this.state.ticketModal,err:'Attach an image file (PNG or JPG).'}}); return; }
+    this._shrinkImage(f,1200,(url)=>this.setState(s=>({ticketModal:{...s.ticketModal,shot:url,err:url?'':'Could not read that image.'}}))); };
+  removeTicketShot=()=>this.setState({ticketModal:{...this.state.ticketModal,shot:''}});
+  _tLog(t,e){ this._log([{target:'Ticket '+t.id,study:'*',env:'*',org:t.org||this._curOrgId(),...e}]); }
+  submitTicket=()=>{
+    const M=this.state.ticketModal||{}; const me=this._me(); if(!me||me.role==='Platform Admin') return;
+    const desc=String(M.desc||'').trim(); const subject=String(M.subject||'').trim()||desc.split(/[.\n]/)[0].slice(0,80);
+    if(desc.length<10){ this.setState({ticketModal:{...M,err:'Describe the issue: what you did, what you expected and what happened.'}}); return; }
+    const n=this._now(); const seq=Math.max(this.state.tSeq||0,(this.state.tickets||[]).reduce((m,t)=>Math.max(m,+(String(t.id).split('-')[1])||0),0))+1;
+    const id='TKT-'+String(seq).padStart(4,'0'); const org=this._uOrg(me); const orgName=(this._orgs().find(o=>o.id===org)||{}).name||org;
+    const titles={dashboard:'Dashboard',builder:'Study Builder',entry:'Data Entry',queries:'Queries',audit:'Audit Trail',users:'Users & Roles',reports:'Reports',outbox:'EDC notifications',sites:'Sites',org:'Organisation',support:'Support'};
+    const fwd=me.role==='Client Admin';
+    const t={id,org,orgName,study:this.state.currentStudyId||'—',env:this.state.environment,screen:titles[M.screen]||M.screen||'—',browser:this._browser(),by:me.email,byName:me.name,byRole:me.role,area:M.area,priority:M.priority,subject,desc,shot:M.shot||'',status:'Open',forwarded:fwd,forwardedBy:fwd?'Automatic (raised by a Client Admin)':'',created:n.short,createdMs:n.ms,updated:n.short,updatedMs:n.ms,assignee:'',thread:fwd?[{who:'System',role:'Routing',when:n.short,msg:'Raised by a Client Admin: sent to the Platform Admin automatically.',sys:true}]:[]};
+    this.setState(s=>({tickets:[t,...(s.tickets||[])],tSeq:seq,ticketModal:{open:false},selectedTicketId:id,ticketFilter:'Active',route:'support'}));
+    this._tLog(t,{action:'Ticket created',field:M.area,oldVal:'—',newVal:'Open · '+M.priority,reason:subject.slice(0,80)});
+    if(fwd) this._tLog(t,{action:'Ticket forwarded',field:'Routing',oldVal:'—',newVal:'Platform Admin',reason:'Automatic: raised by a Client Admin'});
+    this._email([me],'Ticket '+id+' received: '+subject,'Hello '+me.name+',\n\nWe received your support ticket.\n\nTicket: '+id+'\nArea: '+M.area+' · Priority: '+M.priority+'\nStatus: Open\n\nYou can follow it and reply from your profile menu > Support.'+this._sig(),'support');
+    this._email(this._ticketAdmins(t).filter(u=>u.email!==me.email),'New ticket '+id+' · '+M.priority+' · '+M.area,'A new support ticket was raised.\n\nTicket: '+id+'\nFrom: '+me.name+' ('+me.role+', '+orgName+')\nStudy / environment: '+t.study+' · '+this.ENV_NAME[t.env]+'\nArea: '+M.area+' · Priority: '+M.priority+'\n\n'+desc+this._sig(),'support');
+    this._toast('Ticket '+id+' raised (Open). A confirmation is in EDC notifications.');
+  };
+  selectTicket(id){ return ()=>this.setState({selectedTicketId:id,ticketDraft:''}); }
+  setTicketFilter(f){ return ()=>this.setState({ticketFilter:f}); }
+  setTicketSearch=(e)=>this.setState({ticketSearch:e.target.value});
+  setTicketDraft=(e)=>this.setState({ticketDraft:e.target.value});
+  _tUpdate(id,fn){ this.setState(s=>({tickets:(s.tickets||[]).map(t=>this._normTicket(t).id===id?fn(this._normTicket(t)):t)})); }
+  _selTicket(){ const v=this._ticketsVisible(); return v.find(t=>t.id===this.state.selectedTicketId)||null; }
+  replyTicket=()=>{
+    const t=this._selTicket(); const me=this._me(); const msg=String(this.state.ticketDraft||'').trim(); if(!t||!me) return;
+    if(!msg){ this._toast('Type your reply first.'); return; }
+    const isRaiser=t.by===me.email; const asAdmin=!isRaiser&&this._canAdminTicket(t); const n=this._now();
+    let status=t.status; if(asAdmin&&status==='Open') status='In progress'; if(isRaiser&&status==='Resolved') status='Open';
+    this._tUpdate(t.id,x=>({...x,status,updated:n.short,updatedMs:n.ms,assignee:asAdmin&&!x.assignee?me.name:x.assignee,thread:[...(x.thread||[]),{who:me.name,role:asAdmin?('Support · '+me.role):me.role,when:n.short,msg,staff:asAdmin},
+      ...(status!==t.status?[{who:'System',role:'Status',when:n.short,msg:(isRaiser?'Reopened: the user replied to a resolved ticket. ':'First admin reply. ')+'Status '+t.status+' → '+status+'.',sys:true}]:[])]}));
+    this.setState({ticketDraft:''});
+    this._tLog(t,{action:'Ticket message',field:asAdmin?'Admin reply':'User reply',oldVal:'—',newVal:'Message added',reason:msg.slice(0,80)});
+    if(status!==t.status) this._tLog(t,{action:status==='Open'?'Ticket reopened':'Ticket status changed',field:'Status',oldVal:t.status,newVal:status,reason:isRaiser?'User replied to a resolved ticket':'Set automatically on the first admin reply'});
+    const to=isRaiser?this._ticketAdmins(t).filter(u=>u.email!==me.email):(this.state.users||[]).filter(u=>u.email===t.by);
+    this._email(to,'Re: ['+t.id+'] '+t.subject,me.name+' replied on ticket '+t.id+':\n\n"'+msg+'"\n\nStatus: '+status+this._sig(),'support');
+  };
+  _setTStatus(status,why){ const t=this._selTicket(); const me=this._me(); if(!t||!me||!this._canAdminTicket(t)||status===t.status) return; const n=this._now();
+    this._tUpdate(t.id,x=>({...x,status,updated:n.short,updatedMs:n.ms,resolvedBy:status==='Resolved'?me.name:x.resolvedBy,thread:[...(x.thread||[]),{who:'System',role:'Status',when:n.short,msg:'Status '+t.status+' → '+status+' by '+me.name+'.',sys:true}]}));
+    this._tLog(t,{action:status==='Resolved'?'Ticket resolved':'Ticket status changed',field:'Status',oldVal:t.status,newVal:status,reason:why});
+    this._email((this.state.users||[]).filter(u=>u.email===t.by),'['+t.id+'] is now '+status,'Hello '+t.byName+',\n\nYour ticket "'+t.subject+'" is now: '+status+'.'+(status==='Resolved'?'\n\nIf it is still not working, reply on the ticket and it will reopen automatically.':'')+this._sig(),'support'); }
+  setTicketStatus=(e)=>this._setTStatus(e.target.value,'Set by hand by '+this._meName());
+  markTicketResolved=()=>this._setTStatus('Resolved','Marked fixed by '+this._meName());
+  forwardTicket=()=>{ const t=this._selTicket(); const me=this._me(); if(!t||!me||me.role==='Platform Admin'||t.forwarded||!this._canAdminTicket(t)) return; const n=this._now();
+    this._tUpdate(t.id,x=>({...x,forwarded:true,forwardedBy:me.name,updated:n.short,updatedMs:n.ms,thread:[...(x.thread||[]),{who:'System',role:'Routing',when:n.short,msg:'Forwarded to the Platform Admin by '+me.name+'.',sys:true}]}));
+    this._tLog(t,{action:'Ticket forwarded',field:'Routing',oldVal:'Organisation',newVal:'Platform Admin',reason:'Forwarded by '+me.name});
+    this._email(this._paUsers(),'Ticket '+t.id+' forwarded to you · '+t.priority,me.name+' ('+me.role+', '+t.orgName+') forwarded ticket '+t.id+'.\n\nArea: '+t.area+' · Priority: '+t.priority+'\n\n'+t.desc+this._sig(),'support');
+    this._toast(t.id+' forwarded to the Platform Admin.'); };
+  assignTicketToMe=()=>{ const t=this._selTicket(); const me=this._me(); if(!t||!me||!this._canAdminTicket(t)) return; this._tUpdate(t.id,x=>({...x,assignee:me.name})); this._toast(t.id+' assigned to you.'); };
+  toggleTicketAdmin(email){ return ()=>{ const me=this._me(); if(!me||!['Platform Admin','Client Admin'].includes(me.role)) return; const u=this.state.users.find(x=>x.email===email); if(!u) return; const on=!u.ticketAdmin;
+    this.setState(s=>({users:s.users.map(x=>x.email===email?{...x,ticketAdmin:on}:x)}));
+    this._log([{env:'*',study:'*',action:'Role changed',target:'User: '+(u.username||u.email),field:'Ticket admin',oldVal:on?'No':'Yes',newVal:on?'Yes':'No',reason:'Support ticket rights changed by '+me.name}]);
+    this._toast(u.name+(on?' can now manage and resolve support tickets.':' is no longer a ticket admin.')); }; }
+
+  // ---- searchable study / subject pickers ----
+  openPicker(kind){ return (e)=>{ if(e&&e.stopPropagation) e.stopPropagation(); const open=this.state.picker===kind?null:kind; this.setState({picker:open,pickQ:''},()=>{ if(open) setTimeout(()=>{ try{ const el=document.getElementById('edc-pick-q'); if(el) el.focus(); }catch(_){} },30); }); }; }
+  closePicker=()=>this.setState({picker:null,pickQ:''});
+  setPickQ=(e)=>this.setState({pickQ:e.target.value});
+  _pickDo(id){ const k=this.state.picker; this.setState({picker:null,pickQ:''}); if(k==='study'){ if(id!==this.state.currentStudyId) this.onStudyChange({target:{value:id}}); } else this.selectSubject({target:{value:id}}); }
+  pickKey=(e)=>{ if(e.key==='Escape'){ this.closePicker(); return; } if(e.key==='Enter'){ const l=this._pickCache||[]; if(l[0]) this._pickDo(l[0].id); } };
+  pickItem(id){ return ()=>this._pickDo(id); }
+
+  // ---- query column filters + bulk actions ----
+  setQCol(k){ return (e)=>this.setState({qCol:{...(this.state.qCol||{}),[k]:e.target.value},qLimit:200}); }
+  clearQCols=()=>this.setState({qCol:{},qLimit:200});
+  moreQ=()=>this.setState({qLimit:(this.state.qLimit||200)+200});
+  toggleQSel(id){ return ()=>this.setState(s=>{ const m={...(s.qSel||{})}; if(m[id]) delete m[id]; else m[id]=true; return {qSel:m}; }); }
+  toggleQSelAll=()=>{ const ids=this._qVisibleIds||[]; const m={...(this.state.qSel||{})}; const all=ids.length>0&&ids.every(id=>m[id]); if(all) ids.forEach(id=>{ delete m[id]; }); else ids.forEach(id=>{ m[id]=true; }); this.setState({qSel:m}); };
+  clearQSel=()=>this.setState({qSel:{},qBulkMsg:'',qBulkConfirm:null});
+  setQBulkMsg=(e)=>this.setState({qBulkMsg:e.target.value});
+  Q_BULK={close:{verb:'Close',done:'closed',can:'_qCanClose',needMsg:false},requery:{verb:'Re-query',done:'re-queried',can:'_qCanRequery',needMsg:false},cancel:{verb:'Cancel',done:'cancelled',can:'_qCanCancel',needMsg:true},answer:{verb:'Answer',done:'answered',can:'_qCanAnswer',needMsg:true}};
+  _qSelected(){ const sel=this.state.qSel||{}; const sid=this.state.currentStudyId, env=this.state.environment; return (this.state.queries||[]).filter(q=>sel[q.id]&&(q.study||'ONCO-2741')===sid&&(q.env||'live')===env); }
+  _qBulkSplit(action){ const qs=this._qSelected(); const fn=this[this.Q_BULK[action].can].bind(this); const ok=qs.filter(q=>fn(q)); return {ok,skip:qs.length-ok.length,total:qs.length}; }
+  askQBulk(action){ return ()=>{ const A=this.Q_BULK[action]; const sp=this._qBulkSplit(action); if(!sp.ok.length){ this._toast('None of the selected queries can be '+A.done+' by your role in their current status.'); return; } if(A.needMsg&&!String(this.state.qBulkMsg||'').trim()){ this._toast('Type the '+(action==='cancel'?'cancellation reason':'response')+' in the message box first.'); return; } this.setState({qBulkConfirm:{action}}); }; }
+  cancelQBulk=()=>this.setState({qBulkConfirm:null});
+  doQBulk=()=>{
+    const c=this.state.qBulkConfirm; if(!c) return; const A=this.Q_BULK[c.action]; const sp=this._qBulkSplit(c.action); const msg=String(this.state.qBulkMsg||'').trim();
+    if(A.needMsg&&!msg){ this._toast('A message is required.'); return; }
+    let n=0; sp.ok.forEach(q=>{ if(c.action==='close'){ this._closeQ(q.id); n++; } else if(c.action==='requery'){ this._requery(q.id,msg); n++; } else if(c.action==='cancel'){ if(this._cancelQ(q.id,msg)) n++; } else if(c.action==='answer'){ if(this._answerQ(q.id,msg)) n++; } });
+    this.setState({qBulkConfirm:null,qSel:{},qBulkMsg:''});
+    this._toast(n+' quer'+(n===1?'y':'ies')+' '+A.done+'.'+(sp.skip?(' '+sp.skip+' skipped: not allowed for your role or their status.'):''));
+  };
+
+  // ---- audit column filters ----
+  setAuditCol(k){ return (e)=>this.setState({auditCol:{...(this.state.auditCol||{}),[k]:e.target.value},auditLimit:300}); }
+  clearAuditCols=()=>this.setState({auditCol:{},auditSearch:'',auditFilter:'All actions',auditLimit:300});
+  moreAudit=()=>this.setState({auditLimit:(this.state.auditLimit||300)+300});
+
+  // ---- revoke (single with warning / bulk) ----
+  revokeOne(email){ return ()=>this.setState({showRevoke:true,revokeMode:'one',revokeEmail:email,revokeReason:''}); }
+  _canRevokeU(u){ if(!u||u.role==='Platform Admin') return false; if(u.role==='Client Admin') return ['Platform Admin','Client Admin'].includes(this.state.currentRole); return true; }
+  setRevokeSearch=(e)=>this.setState({revokeSearch:e.target.value});
+  toggleRevokeSel(email){ return ()=>this.setState(s=>{ const m={...(s.revokeSel||{})}; if(m[email]) delete m[email]; else m[email]=true; return {revokeSel:m}; }); }
+  toggleRevokeAll=()=>{ const ids=this._revokeShown||[]; const m={...(this.state.revokeSel||{})}; const all=ids.length>0&&ids.every(x=>m[x]); if(all) ids.forEach(x=>{ delete m[x]; }); else ids.forEach(x=>{ m[x]=true; }); this.setState({revokeSel:m}); };
+
+  // ---- organisation logo upload + auto-crop ----
+  onPickOrgLogo=(e)=>{
+    const f=e.target.files&&e.target.files[0]; try{ e.target.value=''; }catch(_){} if(!f) return;
+    const bad=(m)=>this.setState(s=>({orgModal:{...s.orgModal,logoErr:m}}));
+    if(!/^image\//.test(f.type)) return bad('Choose an image file (PNG, JPG, SVG or WebP).');
+    if(f.size>5*1024*1024) return bad('That image is larger than 5 MB. Use a smaller file.');
+    const rd=new FileReader();
+    rd.onload=()=>{ const img=new Image(); img.onload=()=>{ try{ const t=this._trimLogo(img); this.setState(s=>({orgModal:{...s.orgModal,logoSrc:t.url,logoSrcW:t.w,logoSrcH:t.h,logoBg:t.bg,logoShape:'auto',logoFit:'fit',logoErr:''}}),()=>this._renderLogo()); }catch(_){ bad('Could not read this image. Try a PNG or JPG.'); } }; img.onerror=()=>bad('Could not read this image. Try a PNG or JPG.'); img.src=rd.result; };
+    rd.onerror=()=>bad('Could not read this file.'); rd.readAsDataURL(f);
+  };
+  _trimLogo(img){
+    let w=img.naturalWidth||img.width||256, h=img.naturalHeight||img.height||256; const k=Math.min(1,400/Math.max(w,h)); w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.drawImage(img,0,0,w,h);
+    const d=x.getImageData(0,0,w,h).data; const px=(i,j)=>{ const o=(j*w+i)*4; return [d[o],d[o+1],d[o+2],d[o+3]]; };
+    const cs=[px(0,0),px(w-1,0),px(0,h-1),px(w-1,h-1)]; const transp=cs.filter(p=>p[3]<24).length>=2;
+    let bg=null; if(!transp){ const op=cs.filter(p=>p[3]>=24); bg=[0,1,2].map(i=>Math.round(op.reduce((a,p)=>a+p[i],0)/op.length)); }
+    const isBg=(o)=>{ if(d[o+3]<24) return true; if(transp) return false; return Math.abs(d[o]-bg[0])+Math.abs(d[o+1]-bg[1])+Math.abs(d[o+2]-bg[2])<54; };
+    let x0=w,y0=h,x1=-1,y1=-1; for(let j=0;j<h;j++){ for(let i=0;i<w;i++){ if(!isBg((j*w+i)*4)){ if(i<x0)x0=i; if(i>x1)x1=i; if(j<y0)y0=j; if(j>y1)y1=j; } } }
+    if(x1<0){ x0=0;y0=0;x1=w-1;y1=h-1; }
+    x0=Math.max(0,x0-1); y0=Math.max(0,y0-1); x1=Math.min(w-1,x1+1); y1=Math.min(h-1,y1+1);
+    const bw=x1-x0+1, bh=y1-y0+1; const c2=document.createElement('canvas'); c2.width=bw; c2.height=bh; c2.getContext('2d').drawImage(c,x0,y0,bw,bh,0,0,bw,bh);
+    return {url:c2.toDataURL('image/png'),w:bw,h:bh,bg:transp?null:('rgb('+bg.join(',')+')')};
+  }
+  _renderLogo(){
+    const M=this.state.orgModal||{}; if(!M.logoSrc) return; const img=new Image();
+    img.onload=()=>{ try{
+      const ar=(M.logoSrcW||img.width)/(M.logoSrcH||img.height||1); const wide=M.logoShape==='wide'||(M.logoShape!=='square'&&ar>=2);
+      const W=wide?380:136, H=wide?80:136; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+      x.fillStyle=M.logoBg||'#ffffff'; x.fillRect(0,0,W,H);
+      let s,dw,dh; if(M.logoFit==='fill'){ s=Math.max(W/img.width,H/img.height); } else { const pad=wide?0.07:0.12; s=Math.min(W*(1-2*pad)/img.width,H*(1-2*pad)/img.height); }
+      dw=img.width*s; dh=img.height*s; x.imageSmoothingQuality='high'; x.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
+      const url=c.toDataURL('image/png'); this.setState(st=>({orgModal:{...st.orgModal,logoImg:url,logoWide:wide}}));
+    }catch(_){ this.setState(st=>({orgModal:{...st.orgModal,logoErr:'Could not crop this image.'}})); } };
+    img.src=M.logoSrc;
+  }
+  pickLogoShape(v){ return ()=>this.setState({orgModal:{...this.state.orgModal,logoShape:v}},()=>this._renderLogo()); }
+  pickLogoFit(v){ return ()=>this.setState({orgModal:{...this.state.orgModal,logoFit:v}},()=>this._renderLogo()); }
+  removeOrgLogo=()=>this.setState({orgModal:{...this.state.orgModal,logoSrc:'',logoImg:'',logoWide:false,logoErr:''}});
+
   renderVals(){
     const S=this.state, C=this.C; const R=this._routeOk(S.route);
-    const titles={dashboard:['Study Dashboard','ONCO-2741 · A Phase II study of ONC-114 in advanced solid tumors'],builder:['Study Builder','Design eCRFs, edit checks and field-level role visibility'],entry:['Data Entry','Subject casebook — enter and correct clinical data'],queries:['Query Management','Raise, answer and close data queries'],audit:['Audit Trail','21 CFR Part 11 compliant · immutable event log'],users:['Users & Roles','Manage accounts, roles and privilege matrix'],reports:['Reports & Exports','Standard reports, dashboards and raw-data extracts'],outbox:['EDC notifications','Test mode · emails the system would send'],sites:['Sites','Register, activate and close study sites'],org:['Organisation settings','Branding and details of this client organisation'],clients:['Client organisations','Platform Admin · onboard and manage EDC clients']};
+    const titles={dashboard:['Study Dashboard','ONCO-2741 · A Phase II study of ONC-114 in advanced solid tumors'],builder:['Study Builder','Design eCRFs, edit checks and field-level role visibility'],entry:['Data Entry','Subject casebook — enter and correct clinical data'],queries:['Query Management','Raise, answer and close data queries'],audit:['Audit Trail','21 CFR Part 11 compliant · immutable event log'],users:['Users & Roles','Manage accounts, roles and privilege matrix'],reports:['Reports & Exports','Standard reports, dashboards and raw-data extracts'],outbox:['EDC notifications','Test mode · emails the system would send'],sites:['Sites','Register, activate and close study sites'],org:['Organisation settings','Branding and details of this client organisation'],clients:['Client organisations','Platform Admin · onboard and manage EDC clients'],support:['Support','Raise and track technical issues']};
 
     // nav
     const nav=[
@@ -2977,10 +3489,11 @@ class Component extends DCLogic {
       {id:'org',label:'Organisation',glyph:'◆'},
       {id:'clients',label:'Client organisations',glyph:'▣'},
       {id:'reports',label:'Reports',glyph:'▧'},
+      {id:'support',label:'Issue tickets',glyph:'◍',badge:(()=>{ const n=this._ticketsVisible().filter(t=>t.status==='Open').length; return n?String(n):''; })()},
       {id:'outbox',label:'EDC notifications',glyph:'✉',badge:this._orgMail().filter(m=>!m.read).length?String(this._orgMail().filter(m=>!m.read).length):''},
     ];
     const navOk=this._navAllowed();
-    const navItems=nav.filter(n=>navOk.includes(n.id)).map(n=>{const a=n.id===R;return{...n,go:this.go(n.id),
+    const navItems=nav.filter(n=>navOk.includes(n.id)&&(n.id!=='support'||this._isTicketAdminU(this._me()))).map(n=>{const a=n.id===R;return{...n,go:this.go(n.id),
       style:`display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:none;border-radius:9px;font-size:13.5px;font-weight:${a?600:500};background:${a?'#173a3a':'transparent'};color:${a?'#fff':'#93a7ad'};transition:background .12s`,
       glyphStyle:`width:22px;text-align:center;font-size:14px;color:${a?'#2dd4bf':'#5f7178'}`}});
 
@@ -3425,6 +3938,171 @@ class Component extends DCLogic {
     const saveFormPropsLabel=S.panelSaved==='form'?('✓ Saved to eCRF v'+savedV):'Save form properties';
     const savePanelStyle=(on)=>`padding:10px;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:${on?'#166534':'#0f766e'}`;
     const saveFieldBtnStyle=savePanelStyle(S.panelSaved==='field'), saveFormBtnStyle2=savePanelStyle(S.panelSaved==='form');
+    // ===== v9 render values =====
+    const X9=(()=>{
+      const out={};
+      const chipSt=(on)=>`padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid ${on?'#0f766e':'#e3e8ea'};background:${on?'#0f766e':'#fff'};color:${on?'#fff':'#647787'}`;
+      const lc=(v)=>String(v===undefined||v===null?'':v).toLowerCase();
+      const has=(v,f)=>{ f=lc(f).trim(); return !f||lc(v).includes(f); };
+      // --- logos
+      const imgStyle=(o,sm)=>o.logoWide?`display:block;width:${sm?70:190}px;height:${sm?28:40}px;border-radius:${sm?6:8}px;object-fit:contain;background:#fff;flex-shrink:0`:`display:block;width:${sm?28:34}px;height:${sm?28:34}px;border-radius:${sm?7:9}px;object-fit:cover;background:#fff;flex-shrink:0`;
+      out.brandImg=curOrg.logoImg||''; out.brandNoImg=!curOrg.logoImg; out.brandImgStyle=imgStyle(curOrg,false); out.showBrandText=!(curOrg.logoImg&&curOrg.logoWide);
+      out.orgRows=orgRows.map(o=>({...o,logoImg:o.logoImg||'',noLogoImg:!o.logoImg,logoImgStyle:imgStyle(o,true)}));
+      const OMx=S.orgModal||{};
+      out.omImg=OMx.logoImg||''; out.omNoImg=!OMx.logoImg; out.omHasImg=!!OMx.logoImg; out.omImgStyle=imgStyle(OMx,false); out.omImgSmStyle=imgStyle(OMx,true); out.omShowText=!OMx.logoWide;
+      out.omLogoBtnLabel=OMx.logoImg?'Replace image':'Upload image'; out.omLogoErr=OMx.logoErr||''; out.omHasLogoErr=!!OMx.logoErr;
+      out.omShapeChips=[['auto','Auto'],['square','Square icon'],['wide','Wide wordmark']].map(([v,n])=>({name:n,pick:this.pickLogoShape(v),style:chipSt((OMx.logoShape||'auto')===v)}));
+      out.omFitChips=[['fit','Show whole logo'],['fill','Fill the space']].map(([v,n])=>({name:n,pick:this.pickLogoFit(v),style:chipSt((OMx.logoFit||'fit')===v)}));
+      out.omCropNote=OMx.logoImg?('Auto-cropped '+(OMx.logoWide?'as a wide wordmark (shown at 190 × 40 in the sidebar, which then hides the EDC name text)':'as a square icon (shown at 34 × 34 next to the EDC name)')+'. Empty borders were trimmed'+(OMx.logoBg?' and the background colour was matched.':'; transparent areas are shown on white.')):'';
+      out.onPickOrgLogo=this.onPickOrgLogo; out.removeOrgLogo=this.removeOrgLogo;
+
+      // --- searchable pickers
+      const pk=S.picker; const pq=lc(S.pickQ).trim();
+      const src=pk==='study'?this._orgStudies().map(s=>({id:s.id,label:s.short||s.id,sub:s.title||''})):(pk==='subject'?filteredSubjects.map(s=>({id:s.id,label:s.id,sub:s.site||''})):[]);
+      let matched=src.filter(x=>!pq||lc(x.id+' '+x.label+' '+x.sub).includes(pq));
+      if(pq) matched=[...matched.filter(x=>lc(x.id).startsWith(pq)||lc(x.label).startsWith(pq)),...matched.filter(x=>!(lc(x.id).startsWith(pq)||lc(x.label).startsWith(pq)))];
+      this._pickCache=matched;
+      const curPick=pk==='study'?curStudyId:curSubject.id;
+      out.pickItems=matched.slice(0,60).map((x,i)=>({...x,pick:this.pickItem(x.id),style:`display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #f0f3f4;padding:8px 12px;cursor:pointer;font-family:inherit;background:${x.id===curPick?'#e6f4f2':(i===0&&pq?'#f4f6f7':'#fff')}`}));
+      out.pickEmpty=matched.length===0; out.pickMore=matched.length>60?('Showing 60 of '+matched.length+' · keep typing to narrow down'):(matched.length+' of '+src.length+(pk==='study'?' studies':' subjects'));
+      out.pickQ=S.pickQ||''; out.setPickQ=this.setPickQ; out.pickKey=this.pickKey; out.closePicker=this.closePicker;
+      out.studyPickerOpen=pk==='study'; out.subjectPickerOpen=pk==='subject';
+      out.openStudyPicker=this.openPicker('study'); out.openSubjectPicker=this.openPicker('subject');
+      out.pickPh=pk==='study'?'Type a study ID or title…':'Type a subject ID or site…';
+      out.curStudyShort=curStudy.short||curStudyId||'Select study'; out.curSubjectLabel=curSubject.id?(curSubject.id+(curSubject.site?' · '+this._siteCode(curSubject.site):'')):'Select subject';
+
+      // --- query column filters + selection
+      const QC=S.qCol||{};
+      const ageOk=(dd,f)=>{ f=String(f||'').trim(); if(!f) return true; const m=f.match(/^(>=|<=|>|<|=|≥|≤)?\s*(\d+)/); if(!m) return true; const n=+m[2]; switch(m[1]){ case '>':return dd>n; case '<':return dd<n; case '<=':case '≤':return dd<=n; case '=':return dd===n; default:return dd>=n; } };
+      const qF=groupQs.filter(q=>filt==='All'||q.status===filt).filter(q=>has(q.id,QC.id)&&has(q.subject+' '+q.site,QC.subject)&&has([this._qTarget(q),q.text,q.form,q.field,q.visitName].join(' '),QC.query)&&has(q.raisedBy||(q.type==='System'?'EDC system check':''),QC.raised)&&has(q.status,QC.status)&&ageOk(this._ageDays(q),QC.age));
+      this._qVisibleIds=qF.map(q=>q.id);
+      const sel=S.qSel||{}; const lim=S.qLimit||200;
+      const byId={}; qList.forEach(q=>{ byId[q.id]=q; });
+      out.queries=qF.slice(0,lim).map(q=>{ const b=byId[q.id]||q; return {...b,checked:!!sel[q.id],toggleSel:this.toggleQSel(q.id),raisedShort:q.type==='System'?'EDC system check':String(q.raisedBy||'—'),
+        rowStyle:String(b.rowStyle||'').replace('grid-template-columns:78px 1fr 92px 78px','grid-template-columns:28px 70px 92px minmax(0,1fr) 104px 86px 46px').replace(/background:#fff$/,sel[q.id]?'background:#fffbeb':'background:#fff')}; });
+      out.noQueries=qF.length===0;
+      out.qCol={id:QC.id||'',subject:QC.subject||'',query:QC.query||'',raised:QC.raised||'',status:QC.status||'',age:QC.age||''};
+      ['id','subject','query','raised','status','age'].forEach(k=>{ out['setQCol_'+k]=this.setQCol(k); });
+      out.clearQCols=this.clearQCols; out.qColActive=Object.values(QC).some(v=>String(v||'').trim());
+      out.qCountText='Showing '+Math.min(lim,qF.length)+' of '+qF.length+(qF.length!==groupQs.length?(' matching · '+groupQs.length+' in this view'):'');
+      out.qHasMore=qF.length>lim; out.moreQ=this.moreQ;
+      out.qAllChecked=qF.length>0&&qF.every(q=>sel[q.id]); out.toggleQSelAll=this.toggleQSelAll;
+      const selQs=studyQs.filter(q=>sel[q.id]); out.qSelCount=selQs.length; out.hasQSel=selQs.length>0; out.qSelText=selQs.length+' selected';
+      out.qBulkMsg=S.qBulkMsg||''; out.setQBulkMsg=this.setQBulkMsg; out.clearQSel=this.clearQSel;
+      const bulkCols={close:'#0f766e',requery:'#b45309',cancel:'#475569',answer:'#1d4ed8'};
+      out.qBulkBtns=['answer','requery','close','cancel'].map(a=>{ const A=this.Q_BULK[a]; const fn=this[A.can].bind(this); const ok=selQs.filter(q=>fn(q)).length; return {label:A.verb+' ('+ok+')',go:this.askQBulk(a),disabled:ok===0,hidden:false,
+        title:ok?(A.verb+' '+ok+' of the '+selQs.length+' selected'+(A.needMsg?' · uses the message typed on the left':'')):('None of the selected queries can be '+A.done+' by your role'),
+        style:`padding:7px 12px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid ${ok?bulkCols[a]:'#3a4a50'};background:${ok?bulkCols[a]:'transparent'};color:${ok?'#fff':'#6b7d84'};${ok?'cursor:pointer':'cursor:not-allowed'}`}; });
+      const BC=S.qBulkConfirm; const bcA=BC?this.Q_BULK[BC.action]:null; const bcSp=BC?this._qBulkSplit(BC.action):null;
+      out.qBulkConfirmOpen=!!BC; out.cancelQBulk=this.cancelQBulk; out.doQBulk=this.doQBulk;
+      out.qBulkTitle=BC?(bcA.verb+' '+bcSp.ok.length+' quer'+(bcSp.ok.length===1?'y':'ies')+'?'):'';
+      out.qBulkIds=BC?bcSp.ok.map(q=>q.id).join(', '):'';
+      out.qBulkSkipText=BC&&bcSp.skip?(bcSp.skip+' of the selected queries will be skipped because your role cannot '+bcA.verb.toLowerCase()+' them in their current status.'):'';
+      out.qBulkHasSkip=!!(BC&&bcSp.skip);
+      out.qBulkMsgText=BC&&String(S.qBulkMsg||'').trim()?('Message: "'+String(S.qBulkMsg).trim()+'"'):(BC&&BC.action==='requery'?'Message: default re-query text':'');
+      out.qBulkGoLabel=BC?(bcA.verb+' '+bcSp.ok.length):'';
+
+      // --- audit column filters
+      const AC=S.auditCol||{};
+      const aF=auditBase.filter(a=>(S.auditFilter==='All actions'||a.action===S.auditFilter)&&(!aqs||[a.user,a.role,a.action,a.target,a.field,a.oldVal,a.newVal,a.reason].join(' ').toLowerCase().includes(aqs))
+        &&has(a.ts,AC.ts)&&has(a.user+' '+a.role,AC.user)&&has(a.action,AC.action)&&has(a.target+' '+a.field,AC.target)&&has(a.oldVal,AC.old)&&has(a.newVal,AC.new)&&has(a.reason,AC.reason)&&(!AC.sig||(AC.sig==='yes'?!!a.signed:!a.signed)));
+      const alim=S.auditLimit||300;
+      out.auditRows=aF.slice(0,alim).map((a,i)=>({...a,dotColor:actionColor[a.action]||'#647787',zebra:i%2?'#fafbfb':'#fff'}));
+      out.auditColCells=[['ts','Timestamp','e.g. 01 Dec'],['user','User','Name or role'],['action','Action','e.g. closed'],['target','Target / field','Subject, form, field'],['old','Old value','Contains…'],['new','New value','Contains…'],['reason','Reason','Contains…']].map(([k,n,ph])=>({k,name:n,ph,v:AC[k]||'',set:this.setAuditCol(k)}));
+      out.auditSig=AC.sig||''; out.setAuditSig=this.setAuditCol('sig');
+      out.auditCountText='Showing '+Math.min(alim,aF.length).toLocaleString()+' of '+aF.length.toLocaleString()+(aF.length!==auditBase.length?(' matching · '+auditBase.length.toLocaleString()+' records in total'):' records');
+      out.auditHasMore=aF.length>alim; out.moreAudit=this.moreAudit; out.clearAuditCols=this.clearAuditCols;
+      out.auditFiltered=aF.length!==auditBase.length; out.noAuditRows=aF.length===0;
+      out.exportAuditFiltered=()=>{ const n=this._now(); const cols=['Timestamp','User','Role','Action','Target','Field','Old value','New value','Reason','E-signed']; const rows=aF.map(a=>[a.ts,a.user,a.role,a.action,a.target,a.field,a.oldVal,a.newVal,a.reason,a.signed?'Yes':'No']); this._download(curStudyId+'_audit_filtered_'+n.day.replace(/ /g,'')+'.csv',this._csv(cols,rows)); this._log([{action:'Data exported',target:'Audit trail (filtered)',newVal:aF.length+' rows',reason:'Filtered export'}]); this._toast(aF.length+' audit records exported.'); };
+
+      // --- users / revoke
+      const canAdm=this.has('Manage user accounts');
+      out.users=users.map(u=>({...u,showRevoke:canAdm&&u.status==='Active'&&u.email!==S.currentUser&&this._canRevokeU(u),revoke:this.revokeOne(u.email)}));
+      const rq=lc(S.revokeSearch).trim(); const rsel=S.revokeSel||{};
+      const rAll=this._orgUsers().filter(u=>u.status!=='Revoked'&&u.email!==S.currentUser&&this._canRevokeU(u));
+      const rShown=rAll.filter(u=>!rq||lc(u.name+' '+u.email+' '+u.role+' '+(u.sites||'')).includes(rq));
+      this._revokeShown=rShown.map(u=>u.email);
+      out.revokeIsOne=S.revokeMode==='one'; out.revokeIsBulk=S.revokeMode!=='one';
+      const rt=this.state.users.find(u=>u.email===S.revokeEmail)||{};
+      out.revokeTarget={name:rt.name||'—',email:rt.email||'',role:rt.role||'',sites:rt.sites||'—'};
+      out.revokeList=rShown.map(u=>({name:u.name,email:u.email,role:u.role,sites:u.sites||'—',checked:!!rsel[u.email],toggle:this.toggleRevokeSel(u.email)}));
+      out.revokeSearch=S.revokeSearch||''; out.setRevokeSearch=this.setRevokeSearch; out.toggleRevokeAll=this.toggleRevokeAll;
+      out.revokeAllChecked=rShown.length>0&&rShown.every(u=>rsel[u.email]);
+      const rCount=rAll.filter(u=>rsel[u.email]).length; out.revokeSelText=rCount+' of '+rAll.length+' users selected';
+      out.revokeNoUsers=rShown.length===0;
+      out.revokeBtnLabel=S.revokeMode==='one'?'Revoke access':('Revoke access'+(rCount?(' for '+rCount+' user'+(rCount===1?'':'s')):''));
+
+      // --- profile / session
+      const meU=me||{};
+      out.prof={username:meU.username||meU.email||'',email:meU.email||'',org:isPA?('edcentra platform · viewing '+(curOrg.name||'—')):(curOrg.name||'—'),
+        lastSignIn:meU.prevLogin||'First sign-in on this account',thisSignIn:meU.last||'—',failed:String(meU.failedSince||0)+(meU.failedSince?(' · last on '+(meU.lastFailedSeen||'—')):''),
+        pwChanged:meU.pwChanged||'Not changed yet'};
+      out.profFailedStyle=`font-weight:600;color:${meU.failedSince?'#b91c1c':'#16202b'}`;
+      const left=this._sessLeft(); out.sessionLeftText=this._mmss(left); out.sessionBarStyle=`height:4px;border-radius:4px;background:${left<120000?'#dc2626':(left<300000?'#f59e0b':'#0f766e')};width:${Math.round(left/this.SESSION_MS*100)}%;transition:width .9s linear`;
+      out.sessionWarn=!!S.sessionWarn&&!!me; out.staySignedIn=this.staySignedIn;
+      out.showResetData=S.environment!=='live';
+      out.openPwModal=this.openPwModal; out.openSupport=this.openSupport; out.openTicketModalFromProfile=this.openTicketModal;
+      out.supportEmail=this.SUPPORT_EMAIL; out.supportMailto='mailto:'+this.SUPPORT_EMAIL+'?subject='+encodeURIComponent('EDC support request · '+(curOrg.name||'')+' · '+curStudyId);
+      const PW=S.pwModal||{open:false}; out.pwModal={cur:PW.cur||'',n1:PW.n1||'',n2:PW.n2||'',err:PW.err||''}; out.pwModalOpen=!!PW.open; out.pwHasErr=!!PW.err;
+      out.closePwModal=this.closePwModal; out.savePw=this.savePw; out.pwCur=this.setPwField('cur'); out.pwN1=this.setPwField('n1'); out.pwN2=this.setPwField('n2');
+      const n1=String(PW.n1||''); const score=(n1.length>=8?1:0)+(/[A-Z]/.test(n1)&&/[a-z]/.test(n1)?1:0)+(/\d/.test(n1)?1:0)+(/[^A-Za-z0-9]/.test(n1)?1:0);
+      out.pwStrength=n1?(['Too short','Weak','Fair','Good','Strong'][score]):'At least 8 characters with letters and a number';
+      out.pwStrengthStyle=`font-size:11px;font-weight:600;color:${!n1?'#8b9aa6':(score>=3?'#166534':(score===2?'#b45309':'#b91c1c'))}`;
+
+      // --- support tickets (v10)
+      const TK=this._ticketsVisible(); const tf=S.ticketFilter||'Active'; const tq=lc(S.ticketSearch).trim();
+      const meIsAdmin=!!me&&this._isTicketAdminU(me);
+      const tAct=(t)=>t.status!=='Resolved';
+      const dayAge=(t)=>Math.max(0,Math.floor((Date.now()-(t.createdMs||Date.now()))/86400000));
+      const prC={Low:['#eef2f3','#475569'],Medium:['#fef3c7','#92400e'],High:['#fde2e2','#b91c1c']};
+      const stC={'Open':['#fde2e2','#b91c1c'],'In progress':['#dbeafe','#1e40af'],'Resolved':['#dcfce7','#166534']};
+      const pill=(m)=>`display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap;background:${m[0]};color:${m[1]}`;
+      const fwdPill='display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;background:#0e1a1f;color:#2dd4bf;margin-right:5px';
+      const tL=TK.filter(t=>tf==='All'||(tf==='Active'?tAct(t):(tf==='Forwarded'?t.forwarded:(tf==='Mine'?t.by===S.currentUser:t.status===tf)))).filter(t=>!tq||lc([t.id,t.subject,t.area,t.orgName,t.byName,t.desc,t.study,t.priority,t.status].join(' ')).includes(tq)).sort((a,b)=>(b.updatedMs||0)-(a.updatedMs||0));
+      const selT=TK.find(t=>t.id===S.selectedTicketId)||tL[0]||null;
+      out.ticketRows=tL.map(t=>({...t,severity:t.priority,ageText:dayAge(t)+' d',sevStyle:pill(prC[t.priority]||prC.Medium),statusStyle:pill(stC[t.status]||stC.Open),select:this.selectTicket(t.id),showFwd:!!t.forwarded&&!isPA,fwdStyle:fwdPill,
+        metaText:t.area+' · '+(isPA?t.orgName+' · ':'')+t.byName+(meIsAdmin?' ('+t.byRole+')':''),
+        rowStyle:`display:grid;grid-template-columns:76px minmax(0,1fr) 70px 92px 40px;gap:8px;align-items:center;padding:11px 14px;cursor:pointer;border-bottom:1px solid #f0f3f4;border-left:3px solid ${selT&&t.id===selT.id?'#0f766e':'transparent'};background:${selT&&t.id===selT.id?'#f2f9f8':'#fff'}`}));
+      out.noTickets=tL.length===0;
+      const chipNames=meIsAdmin?(isPA?['Active','Open','In progress','Resolved','All']:['Active','Open','In progress','Resolved','Forwarded','Mine','All']):['Active','Open','In progress','Resolved','All'];
+      out.ticketChips=chipNames.map(c=>({name:c,count:String(c==='All'?TK.length:(c==='Active'?TK.filter(tAct).length:(c==='Forwarded'?TK.filter(t=>t.forwarded).length:(c==='Mine'?TK.filter(t=>t.by===S.currentUser).length:TK.filter(t=>t.status===c).length)))),onClick:this.setTicketFilter(c),style:chipSt(tf===c)}));
+      const act=TK.filter(tAct);
+      out.ticketKpis=[{label:'Open',value:String(TK.filter(t=>t.status==='Open').length),color:'#b91c1c'},{label:'In progress',value:String(TK.filter(t=>t.status==='In progress').length),color:'#1e40af'},{label:'Resolved',value:String(TK.filter(t=>t.status==='Resolved').length),color:'#166534'},
+        isPA?{label:'High priority, active',value:String(act.filter(t=>t.priority==='High').length),color:'#b91c1c'}:{label:meIsAdmin?'Forwarded to Platform Admin':'High priority, active',value:String(meIsAdmin?TK.filter(t=>t.forwarded).length:act.filter(t=>t.priority==='High').length),color:'#0e1a1f'},
+        {label:'Avg. age of active',value:act.length?(Math.round(act.reduce((a,t)=>a+dayAge(t),0)/act.length*10)/10+' d'):'—',color:'#16202b'}];
+      out.ticketSearch=S.ticketSearch||''; out.setTicketSearch=this.setTicketSearch;
+      out.hasSelTicket=!!selT; out.noSelTicket=!selT;
+      const canAdmT=!!selT&&this._canAdminTicket(selT);
+      out.selTicket=selT?{...selT,severity:selT.priority,ageText:dayAge(selT)+' days',sevStyle:pill(prC[selT.priority]||prC.Medium),statusStyle:pill(stC[selT.status]||stC.Open),hasShot:!!selT.shot,
+        meta:[['Organisation',selT.orgName],['Study · environment',(selT.study||'—')+' · '+(this.ENV_NAME[selT.env]||selT.env)],['Raised by',selT.byName+' · '+selT.byRole],['Created',selT.created],['Area',selT.area],['Priority',selT.priority],['Assigned to',selT.assignee||'Unassigned'],['Platform Admin',selT.forwarded?('Forwarded'+(selT.forwardedBy?' · '+selT.forwardedBy:'')):'Not forwarded'],['Screen when raised',selT.screen],['Browser',selT.browser]].map(([k,v])=>({k,v:v||'—'})),
+        thread:(selT.thread||[]).map(m=>({...m,isSys:!!m.sys,isMsg:!m.sys,avatar:String(m.who||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),
+          avStyle:`width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;${m.staff?'background:#0e1a1f;color:#2dd4bf':'background:#e6f4f2;color:#0f766e'}`,
+          bubbleStyle:`border-radius:0 10px 10px 10px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:4px;white-space:pre-wrap;${m.staff?'background:#0e1a1f;color:#e6f4f2':'background:#f4f6f7;color:#16202b'}`}))}:{meta:[],thread:[]};
+      out.isStaffDesk=canAdmT; out.ticketStatusOptions=this.TICKET_STATUS; out.setTicketStatus=this.setTicketStatus; out.assignTicketToMe=this.assignTicketToMe;
+      out.showMarkResolved=canAdmT&&selT.status!=='Resolved'; out.markTicketResolved=this.markTicketResolved;
+      out.showForward=canAdmT&&!isPA&&!selT.forwarded; out.forwardTicket=this.forwardTicket;
+      out.canReplyTicket=!!selT; out.ticketDraft=S.ticketDraft||''; out.setTicketDraft=this.setTicketDraft; out.replyTicket=this.replyTicket;
+      const mineT=!!selT&&!!me&&selT.by===me.email;
+      out.ticketReplyHint=mineT&&selT.status==='Resolved'?'Still not fixed? Reply and the ticket reopens automatically.':(canAdmT&&!mineT&&selT&&selT.status==='Open'?'Your first reply sets the ticket to In progress.':'');
+      out.hasTicketReplyHint=!!out.ticketReplyHint;
+      out.ticketReplyPh=canAdmT&&!mineT?'Reply to '+(selT?selT.byName:'the user')+'… (they are emailed)':'Add information or reply…';
+      out.canRaiseTicket=!!me&&!isPA; out.openTicketModal=this.openTicketModal;
+      const TM=S.ticketModal||{open:false};
+      out.ticketModalOpen=!!TM.open; out.tm={area:TM.area||'Other',priority:TM.priority||'Medium',subject:TM.subject||'',desc:TM.desc||'',shot:TM.shot||'',err:TM.err||''};
+      out.tmHasErr=!!TM.err; out.tmHasShot=!!TM.shot; out.tmAreas=this.TICKET_AREAS; out.tmPrios=this.TICKET_PRIO;
+      out.tmSevHint={Low:'Question or small issue, work can continue',Medium:'Something is not working but there is a workaround',High:'Blocks your work or puts data at risk'}[TM.priority||'Medium'];
+      out.tmRouteNote=S.currentRole==='Client Admin'?'As a Client Admin, your ticket goes straight to the Platform Admin.':'Your ticket goes to your study and organisation administrators, who can forward it to the Platform Admin.';
+      out.tmCtx=(curOrg.name||'')+' · '+(curStudyId||'—')+' · '+(this.ENV_NAME[S.environment]||'')+' · '+S.currentRole+' · '+this._browser();
+      out.tmArea=this.setTicketField('area'); out.tmPrio=this.setTicketField('priority'); out.tmSubject=this.setTicketField('subject'); out.tmDesc=this.setTicketField('desc');
+      out.onPickTicketShot=this.onPickTicketShot; out.removeTicketShot=this.removeTicketShot; out.closeTicketModal=this.closeTicketModal; out.submitTicket=this.submitTicket;
+      out.isSupport=R==='support'; out.myOpenTickets=TK.filter(t=>t.by===S.currentUser&&tAct(t)).length; out.hasMyOpenTickets=out.myOpenTickets>0;
+      out.supportTitle=meIsAdmin?'Issue tickets':'Support';
+      out.supportIntro=isPA?'Tickets forwarded to you by client administrators, and every ticket raised by a Client Admin':(S.currentRole==='Client Admin'?'Every ticket raised in '+(curOrg.name||'your organisation'):(meIsAdmin?'Tickets raised for your studies, plus your own':'Your tickets: raise a new one or follow up on an existing one'));
+      out.canSetTicketAdmin=['Platform Admin','Client Admin'].includes(S.currentRole);
+      out.users=out.users.map(u=>({...u,showTicketAdmin:out.canSetTicketAdmin&&!['Platform Admin','Client Admin','Study Administrator'].includes(u.role)&&u.status!=='Revoked',toggleTicketAdmin:this.toggleTicketAdmin(u.email),
+        taLabel:u.ticketAdmin?'✓ Ticket admin':'+ Ticket admin',taStyle:`font-size:11px;font-weight:600;border-radius:6px;padding:4px 9px;cursor:pointer;${u.ticketAdmin?'color:#fff;background:#0e1a1f;border:1px solid #0e1a1f':'color:#475569;background:#fff;border:1px dashed #cfd8dc'}`}));
+      return out;
+    })();
 
     return {
       navItems, currentRole:S.currentRole, currentRoleAbbr:this.ROLE_ABBR[S.currentRole]||S.currentRole, roleOptions, onRoleChange:this.onRoleChange,
@@ -3512,7 +4190,7 @@ class Component extends DCLogic {
       omName:this.setOrgModal('name'), omEdc:this.setOrgModal('edcName'), omLogo:this.setOrgModal('logo'), omDomain:this.setOrgModal('domain'), omContact:this.setOrgModal('contact'), omPlan:this.setOrgModal('plan'), omFirst:this.setOrgModal('adminFirst'), omLast:this.setOrgModal('adminLast'), omEmail:this.setOrgModal('adminEmail'), planOptions:['Per study','Per study + modules','Enterprise'],
       confirmReset:!!S.confirmReset, askReset:this.askReset, cancelReset:this.cancelReset, resetTestData:this.resetTestData,
       storeWarn:!!S._loaded&&!S.storeOk,
-      outboxList:(S.outboxFilter==='Mine'?this._orgMail().filter(m=>m.to===S.currentUser):this._orgMail()).map(m=>({...m,open:this.openEmail(m.id),kindLabel:({invite:'Invitation',reset:'Password',query:'Query',release:'Release',access:'Access',study:'Study'})[m.kind]||'Info',
+      outboxList:(S.outboxFilter==='Mine'?this._orgMail().filter(m=>m.to===S.currentUser):this._orgMail()).map(m=>({...m,open:this.openEmail(m.id),kindLabel:({invite:'Invitation',reset:'Password',query:'Query',release:'Release',access:'Access',study:'Study',support:'Support'})[m.kind]||'Info',
         rowStyle:`display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #f0f3f4;padding:12px 16px;cursor:pointer;font-family:inherit;${m.id===S.selectedEmailId?'background:#f2f9f8;border-left:3px solid #0f766e':'background:#fff;border-left:3px solid transparent'}`,
         subjStyle:`font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:${m.read?500:700};color:#16202b`})),
       outboxEmpty:((S.outboxFilter==='Mine'?this._orgMail().filter(m=>m.to===S.currentUser):this._orgMail()).length===0),
@@ -3541,6 +4219,7 @@ class Component extends DCLogic {
       isSites:R==='sites', noActiveSites,
       nuSiteChips, nuEnvChips, nuEnvNote,
       showPublish:S.environment==='build'&&this.has('Configure study design'), showEnvStrip:S.environment!=='live'&&!!me, envStripText:(S.environment==='uat'?'UAT environment':'Build environment')+' · test data only, kept separate from Live'+(this._uatTester()?' · as '+S.currentRole+' you can register test subjects and enter test data here':''), designReadOnly, designBanner, hasDesignBanner:!!designBanner, rqAssignees:['CRC','Principal Investigator','Co-Investigator'], rqPrios:['High','Medium','Low'],
+      ...X9,
     };
   }
 }
